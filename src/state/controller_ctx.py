@@ -54,7 +54,6 @@ class ControllerMethods:
     set_theme_mode: Callable[[str], Awaitable[None]] = field(default=_noop_async)
     cycle_theme_mode: Callable[[], Awaitable[None]] = field(default=_noop_async)
     check_probe: Callable[[], Awaitable[None]] = field(default=_noop_async)
-    show_privacy_options: Callable[[], Awaitable[None]] = field(default=_noop_async)
 
     # Shell-level
     show_snack: Callable[[str], None] = field(default=_noop)

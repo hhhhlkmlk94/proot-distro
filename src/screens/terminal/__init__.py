@@ -18,16 +18,13 @@ try:
 except ImportError:
     # Extension not installed in this environment (e.g. `flet run` with the
     # system flet instead of the project venv) — render a placeholder pane
-    # instead of dying at import (house pattern: ad_service.py guards the
-    # same way).
+    # instead of dying at import.
     BUILTIN_THEMES = {}
     MobileTerminal = None
     _HAS_TERMINAL = False
 
 from components.app_header import theme_button
-from components.banner_ad import pooled_banner_ad
 from core import theme, tokens
-from core.constants import AD_SLOT_TERMINAL
 from core.state import state
 from core.styles import status_dot
 from screens.terminal_controls import (
@@ -250,7 +247,7 @@ def TerminalView(entry: SessionEntry) -> ft.Control:
         ft.IconButton(
             icon=ft.Icons.ADD_ROUNDED,
             icon_size=tokens.ICON_SM,
-            tooltip="New Terminal (same container gets a second shell)",
+            tooltip="新建终端（同一容器可同时打开多个终端）",
             on_click=lambda _e: _open_new_session_sheet(),
         )
     )
@@ -261,21 +258,12 @@ def TerminalView(entry: SessionEntry) -> ft.Control:
             mt.clear_pending()
             entry.replay(mt.send_bytes)
 
-    # Header: back + status + title + the terminal action controls, in ONE
-    # horizontally scrollable row (animepahe-TV style) — the header was free,
-    # so the controls moved up here. Fullscreen sits inside the chrome next to
-    # the terminal-theme (palette) button; the app color-mode switch is the
-    # FIXED button at the end, always visible even in fullscreen.
-    # NOTE: never mutate an already-mounted control during render (e.g. the
-    # pooled banner's .visible) — flet 1.1 freezes mounted controls during a
-    # patch and that raises "Frozen controls cannot be updated" (device-proven
-    # hang). Set `visible` only at construction on fresh wrapper controls.
     header_chrome = ft.Row(
         controls=[
             ft.IconButton(
                 icon=ft.Icons.ARROW_BACK_ROUNDED,
                 icon_size=tokens.ICON_MD,
-                tooltip="Back to the session list (the shell stays alive)",
+                tooltip="返回会话列表（终端将继续在后台运行）",
                 on_click=lambda _e: page.run_task(methods.leave_session),
             ),
             ft.Row(
@@ -295,14 +283,14 @@ def TerminalView(entry: SessionEntry) -> ft.Control:
             ft.PopupMenuButton(
                 icon=ft.Icons.MORE_VERT_ROUNDED,
                 icon_size=tokens.ICON_MD,
-                tooltip="Terminal actions (theme and zoom are in the menu button)",
+                tooltip="终端操作",
                 items=[
                     ft.PopupMenuItem(
-                        content=ft.Text("Refresh (replay scrollback)"),
+                        content=ft.Text("刷新（重放历史缓冲）"),
                         on_click=_refresh_terminal,
                     ),
                     ft.PopupMenuItem(
-                        content=ft.Text("Help & shortcuts"),
+                        content=ft.Text("帮助与快捷键"),
                         on_click=lambda _e: _show_help(page, methods),
                     ),
                 ],
@@ -329,18 +317,8 @@ def TerminalView(entry: SessionEntry) -> ft.Control:
         visible=not fullscreen,
     )
 
-    # Sticky banner directly under the header (1DM-style), never inside the
-    # terminal. Fullscreen only HIDES the chrome via visible=False on a FRESH
-    # wrapper built each render — the pooled banner control itself is never
-    # mutated (frozen-control crash). The terminal widget is never unmounted,
-    # so its state (extra-keys ink, scrollback) survives the toggle.
-    banner = ft.Container(
-        content=pooled_banner_ad(AD_SLOT_TERMINAL, page),
-        visible=not fullscreen,
-    )
-
     # Tab row: the multi-shell chips keep their own scrollable row below the
-    # banner, with room to breathe.
+    # header, with room to breathe.
     tabs_row = ft.Container(
         content=ft.Row(
             controls=tab_chips,
@@ -351,7 +329,7 @@ def TerminalView(entry: SessionEntry) -> ft.Control:
         visible=not fullscreen,
     )
 
-    controls: list[ft.Control] = [header, banner, tabs_row]
+    controls: list[ft.Control] = [header, tabs_row]
     if mt is not None:
         controls.append(mt)
     else:

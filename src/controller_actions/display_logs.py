@@ -43,7 +43,7 @@ class DisplayLogsMixin:
             if clipboard is not None:
                 await clipboard.set(text)
             await launch_url(GITHUB_ISSUES_URL, self.page)
-            show_snack(self.page, "Log copied. Paste it into the new GitHub issue")
+            show_snack(self.page, "日志已复制，可在新建 GitHub Issue 时粘贴")
 
         self.page.run_task(_do)
 
@@ -59,11 +59,11 @@ class DisplayLogsMixin:
 
             path = storage_paths.data_root() / "display-logs" / f"{key}.log"
             lines = _tail_file_lines(path, tokens.DISPLAY_LOG_TAIL_BYTES)
-        tail = "\n".join(lines[-tokens.DISPLAY_LOG_TAIL_LINES :]) or "(no logs yet)"
+        tail = "\n".join(lines[-tokens.DISPLAY_LOG_TAIL_LINES :]) or "(暂无日志)"
         self.page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(
-                    f"Display logs: {key}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
+                    f"显示日志：{key}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
                 ),
                 content=ft.Container(
                     content=ft.Text(
@@ -78,16 +78,16 @@ class DisplayLogsMixin:
                 ),
                 actions=[
                     ft.TextButton(
-                        "Copy log",
+                        "复制日志",
                         icon=ft.Icons.CONTENT_COPY_ROUNDED,
-                        on_click=lambda _e: self._copy_text(tail, "display log copied"),
+                        on_click=lambda _e: self._copy_text(tail, "已复制显示日志"),
                     ),
                     ft.TextButton(
-                        "Report on GitHub",
+                        "到 GitHub 反馈",
                         icon=ft.Icons.BUG_REPORT_ROUNDED,
                         on_click=lambda _e: self._report(tail),
                     ),
-                    ft.TextButton("Close", on_click=lambda _e: self.page.pop_dialog()),
+                    ft.TextButton("关闭", on_click=lambda _e: self.page.pop_dialog()),
                 ],
             )
         )

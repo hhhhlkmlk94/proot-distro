@@ -9,11 +9,11 @@ from core import tokens
 
 
 def ask_copy(page: ft.Page, methods, container: str) -> None:
-    source = house_field(hint="source (container:/path)")
-    destination = house_field(hint="destination (container:/path)")
+    source = house_field(hint="源路径（container:/path）")
+    destination = house_field(hint="目标路径（container:/path）")
 
-    use_move = ft.Checkbox(label="Move (delete source after copy)", value=False)
-    use_recursive = ft.Checkbox(label="Recursive", value=True)
+    use_move = ft.Checkbox(label="移动（复制后删除源文件）", value=False)
+    use_recursive = ft.Checkbox(label="递归复制目录", value=True)
 
     def _save(_e) -> None:
         page.pop_dialog()
@@ -27,16 +27,16 @@ def ask_copy(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("Copy a path", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text("复制路径", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Column(
                 controls=[source, destination, use_move, use_recursive],
                 spacing=tokens.SPACE_XS,
                 tight=True,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Copy",
+                    "复制",
                     on_click=_save,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)
@@ -48,10 +48,10 @@ def ask_copy(page: ft.Page, methods, container: str) -> None:
 
 
 def ask_sync(page: ft.Page, methods, container: str) -> None:
-    source = house_field(hint="source folder (host or container:/path)")
-    dest = house_field(hint="destination folder")
-    use_checksum = ft.Checkbox(label="Verify with checksums", value=False)
-    prune_dest = ft.Checkbox(label="Prune files deleted in source", value=False)
+    source = house_field(hint="源目录（宿主机路径或 container:/path）")
+    dest = house_field(hint="目标目录")
+    use_checksum = ft.Checkbox(label="使用校验和对比差异", value=False)
+    prune_dest = ft.Checkbox(label="清理目标中已从源删除的文件", value=False)
 
     def _save(_e) -> None:
         page.pop_dialog()
@@ -65,16 +65,16 @@ def ask_sync(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("Sync Directory", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text("同步目录", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Column(
                 controls=[source, dest, use_checksum, prune_dest],
                 spacing=tokens.SPACE_XS,
                 tight=True,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Sync",
+                    "同步",
                     on_click=_save,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)

@@ -24,9 +24,8 @@ from services.update_service import (
 @pytest.mark.parametrize(
     "url",
     [
-        "https://github.com/Nwokike/proot-distro/releases/latest",
-        "https://raw.githubusercontent.com/Nwokike/proot-distro/main/version.json",
-        "https://play.google.com/store/apps/details?id=ng.kiri.prootdistro",
+        "https://github.com/hhhhlkmlk94/proot-distro/releases/latest",
+        "https://raw.githubusercontent.com/hhhhlkmlk94/proot-distro/zh-cn/version.json",
     ],
 )
 def test_project_urls_are_allowed(url):
@@ -91,7 +90,7 @@ def test_check_for_update_returns_data_when_newer():
         "title": "Version 99.0.0 available",
         "release_notes": "New features and fixes",
         "mandatory": False,
-        "github_url": "https://github.com/Nwokike/proot-distro/releases/latest",
+        "github_url": "https://github.com/hhhhlkmlk94/proot-distro/releases/latest",
     }
 
     def handler(request: httpx.Request) -> httpx.Response:

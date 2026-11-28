@@ -59,7 +59,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
         filter_text = (e.control.value or "").strip().lower()
         _render()
 
-    filter_field = search_field(hint="Filter this folder", on_change=_on_filter)
+    filter_field = search_field(hint="筛选当前目录", on_change=_on_filter)
 
     dlg = ft.AlertDialog(
         modal=True,
@@ -67,7 +67,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
             controls=[
                 ft.Icon(ft.Icons.FOLDER_ROUNDED, color=theme.primary()),
                 ft.Text(
-                    f"Files: {container}",
+                    f"文件：{container}",
                     weight=ft.FontWeight.W_600,
                     size=tokens.FONT_LG,
                     color=theme.text(),
@@ -106,7 +106,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
                     action_row,
                     ft.Container(expand=True),
                     ft.TextButton(
-                        "Close",
+                        "关闭",
                         on_click=lambda _: page.pop_dialog(),
                     ),
                 ],
@@ -124,7 +124,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
             controls=[
                 ft.IconButton(
                     icon=ft.Icons.ARROW_UPWARD_ROUNDED,
-                    tooltip="Go up",
+                    tooltip="返回上级",
                     icon_size=tokens.ICON_SM,
                     disabled=up_target is None,
                     on_click=(None if up_target is None else lambda _: _on_navigate(up_target)),
@@ -146,7 +146,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
             actions.append(
                 ft.Container(
                     content=ft.Text(
-                        f"{n_sel} sel" if has_sel else "Tap to select",
+                        f"已选 {n_sel}" if has_sel else "点击选择",
                         size=tokens.FONT_XS,
                         weight=ft.FontWeight.W_600,
                         color=theme.primary() if has_sel else theme.text_dim(),
@@ -163,7 +163,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
                 [
                     ft.IconButton(
                         icon=ft.Icons.DOWNLOAD_ROUNDED,
-                        tooltip="Download",
+                        tooltip="下载",
                         icon_size=tokens.ICON_SM,
                         disabled=not has_sel,
                         on_click=(
@@ -182,7 +182,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
                     ),
                     ft.IconButton(
                         icon=ft.Icons.DELETE_ROUNDED,
-                        tooltip="Delete",
+                        tooltip="删除",
                         icon_size=tokens.ICON_SM,
                         icon_color=theme.warn() if has_sel else theme.text_dim(),
                         disabled=not has_sel,
@@ -202,7 +202,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
                     ),
                     ft.IconButton(
                         icon=ft.Icons.CLOSE_ROUNDED,
-                        tooltip="Cancel selection",
+                        tooltip="取消选择",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: _clear_selection(),
                     ),
@@ -213,13 +213,13 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
                 [
                     ft.IconButton(
                         icon=ft.Icons.CHECKLIST_ROUNDED,
-                        tooltip="Select",
+                        tooltip="选择",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: _enter_selection_mode(),
                     ),
                     ft.IconButton(
                         icon=ft.Icons.UPLOAD_FILE_ROUNDED,
-                        tooltip="Upload",
+                        tooltip="上传",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: page.run_task(
                             handle_upload,
@@ -231,7 +231,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
                     ),
                     ft.IconButton(
                         icon=ft.Icons.IMAGE_ROUNDED,
-                        tooltip="Paste image from the clipboard",
+                        tooltip="从剪贴板粘贴图片",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: page.run_task(
                             handle_paste_image,
@@ -243,7 +243,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
                     ),
                     ft.IconButton(
                         icon=ft.Icons.CREATE_NEW_FOLDER_ROUNDED,
-                        tooltip="New folder",
+                        tooltip="新建文件夹",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda e: open_new_folder_dialog(
                             page,
@@ -255,7 +255,7 @@ def show_manage_files_modal(page: ft.Page, container: str, initial_path: str = G
                     ),
                     ft.IconButton(
                         icon=ft.Icons.REFRESH_ROUNDED,
-                        tooltip="Refresh",
+                        tooltip="刷新",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: _fetch_listing(current_path),
                     ),

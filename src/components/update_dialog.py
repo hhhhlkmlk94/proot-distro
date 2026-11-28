@@ -13,7 +13,7 @@ import flet as ft
 
 from components.ui import changelog_rows
 from core import layout, theme, tokens
-from core.constants import APP_NAME, APP_VERSION, GITHUB_RELEASES_URL, PLAY_STORE_URL
+from core.constants import APP_NAME, APP_VERSION, GITHUB_RELEASES_URL
 from core.shared_services import launch_url
 from services.update_service import is_allowed_launch_url
 
@@ -38,7 +38,7 @@ def show_update_dialog(page: ft.Page, update_data: dict | None = None) -> None:
     width = _dialog_width(page)
 
     if is_update:
-        title_text = data.get("title") or f"Version {data.get('version', '')} available"
+        title_text = data.get("title") or f"发现新版本 {data.get('version', '')}"
         icon = (
             ft.Icons.CAMPAIGN_ROUNDED
             if data.get("type") == "announcement"
@@ -47,12 +47,12 @@ def show_update_dialog(page: ft.Page, update_data: dict | None = None) -> None:
         body = ft.Column(
             controls=[
                 ft.Text(
-                    f"Version {data.get('version', '')} is now available.",
+                    f"新版本 {data.get('version', '')} 已发布。",
                     size=tokens.FONT_MD,
                     color=theme.text(),
                 ),
                 ft.Text(
-                    "What's New:",
+                    "更新内容：",
                     size=tokens.FONT_MD,
                     weight=ft.FontWeight.BOLD,
                     color=theme.text(),
@@ -74,7 +74,7 @@ def show_update_dialog(page: ft.Page, update_data: dict | None = None) -> None:
         actions = _update_actions(page, data)
         mandatory = bool(data.get("mandatory"))
     else:
-        title_text = "You're up to date"
+        title_text = "已是最新版本"
         icon = ft.Icons.VERIFIED_ROUNDED
         body = ft.Column(
             # One row per note: Markdown collapsed the "•" lines into a single
@@ -88,10 +88,8 @@ def show_update_dialog(page: ft.Page, update_data: dict | None = None) -> None:
             # run_task, not a bare call: _check_again is a coroutine, and a
             # sync handler's return value is discarded by Flet — the bare
             # lambda made this button a silent no-op.
-            ft.TextButton(
-                "Check for Updates", on_click=lambda _e: page.run_task(_check_again, page)
-            ),
-            ft.FilledButton("Close", on_click=lambda _e: page.pop_dialog()),
+            ft.TextButton("检查更新", on_click=lambda _e: page.run_task(_check_again, page)),
+            ft.FilledButton("关闭", on_click=lambda _e: page.pop_dialog()),
         ]
         mandatory = False
 
@@ -113,29 +111,17 @@ def show_update_dialog(page: ft.Page, update_data: dict | None = None) -> None:
 
 def _update_actions(page: ft.Page, data: dict) -> list[ft.Control]:
     buttons: list[ft.Control] = []
-    is_android = bool(getattr(page, "platform", None)) and page.platform.is_mobile()
-    # The feed omitting playstore_url must not silently hide the Play button
-    # — fall back to the shipped listing URL (same rule as github_url).
-    play_url = data.get("playstore_url") or PLAY_STORE_URL
     github_url = data.get("github_url") or GITHUB_RELEASES_URL
 
-    if is_android and play_url:
-        buttons.append(
-            ft.FilledButton(
-                "Google Play",
-                icon=ft.Icons.SHOP_ROUNDED,
-                on_click=lambda _e: _launch(page, play_url),
-            )
-        )
     buttons.append(
-        ft.OutlinedButton(
-            "Release page",
+        ft.FilledButton(
+            "前往发布页",
             icon=ft.Icons.DOWNLOAD_ROUNDED,
             on_click=lambda _e: _launch(page, github_url),
         )
     )
     if not data.get("mandatory"):
-        buttons.append(ft.TextButton("Later", on_click=lambda _e: page.pop_dialog()))
+        buttons.append(ft.TextButton("稍后", on_click=lambda _e: page.pop_dialog()))
     return buttons
 
 
@@ -151,9 +137,9 @@ async def _check_again(page: ft.Page) -> None:
     try:
         result = await check_for_update()
     except Exception as exc:
-        show_snack(page, f"Update check failed: {exc}")
+        show_snack(page, f"检查更新失败：{exc}")
         return
     if result:
         show_update_dialog(page, result)
     else:
-        show_snack(page, f"{APP_NAME} v{APP_VERSION} is up to date")
+        show_snack(page, f"{APP_NAME} v{APP_VERSION} 已是最新版本")

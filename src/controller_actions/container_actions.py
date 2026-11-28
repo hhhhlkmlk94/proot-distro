@@ -19,14 +19,14 @@ class ContainerActions:
     async def rename_container(self, orig: str, new: str) -> None:
         new = new.strip()
         if not new:
-            self.show_snack("name must not be empty")
+            self.show_snack("名称不能为空")
             return
         if "/" in new:
-            self.show_snack("name must not contain '/'")
+            self.show_snack("名称不能包含 '/'")
             return
         outcome = await asyncio.to_thread(self.proot.rename_container, orig, new)
         self.show_snack(
-            f"renamed to {new}" if outcome.ok else self.proot.friendly_job_error(outcome)
+            f"已重命名为 {new}" if outcome.ok else self.proot.friendly_job_error(outcome)
         )
         if outcome.ok:
             # The caps cache is keyed by name — move the entry to the new key.
@@ -34,14 +34,12 @@ class ContainerActions:
 
             invalidate_display_support(orig)
         await self.refresh_containers()
-        if outcome.ok:
-            await self.ad_service.show_interstitial()
 
     async def backup_container(
         self, container: str, compression: str | None = None, name: str | None = None
     ) -> None:
         if self.file_picker is None:
-            self.show_snack("file picker unavailable on this build")
+            self.show_snack("此版本未提供文件选择器")
             return
         # Stage the archive in app storage first, then hand the BYTES to the
         # picker: on mobile `save_file` without `src_bytes` raises ValueError
@@ -71,7 +69,6 @@ class ContainerActions:
             self.show_snack(self.proot.friendly_job_error(outcome))
             return
         await self._deliver_archive(container, staging)
-        await self.ad_service.show_interstitial()
 
     async def _deliver_archive(self, container: str, staging) -> None:
         """Hand a staged archive to the user WITHOUT reading it into RAM.
@@ -88,7 +85,7 @@ class ContainerActions:
         if self.file_picker is not None:
             try:
                 folder = await self.file_picker.get_directory_path(
-                    dialog_title="Save the backup to a folder"
+                    dialog_title="选择保存备份的文件夹"
                 )
             except Exception as exc:
                 logger.debug("folder picker unavailable: %s", exc)
@@ -97,9 +94,9 @@ class ContainerActions:
             try:
                 await asyncio.to_thread(shutil.copyfile, staging, dest)
             except OSError as exc:
-                self.show_snack(f"could not copy the archive: {exc}")
+                self.show_snack(f"复制压缩包失败：{exc}")
                 return
-            self.show_snack(f"backup saved to {dest}")
+            self.show_snack(f"备份已保存至 {dest}")
             staging.unlink(missing_ok=True)
             return
         share = getattr(self.page, "share", None)
@@ -107,37 +104,35 @@ class ContainerActions:
             try:
                 result = await share.share_files(
                     [ft.ShareFile.from_path(str(staging))],
-                    title=f"Backup {container}",
+                    title=f"备份 {container}",
                 )
                 status = getattr(getattr(result, "status", None), "value", "shared")
-                self.show_snack(f"backup shared ({status})")
+                self.show_snack(f"备份已分享（{status}）")
                 staging.unlink(missing_ok=True)
                 return
             except Exception as exc:
                 logger.debug("share archive failed: %s", exc)
         # Nothing could take it: keep the file and say where it is.
-        self.show_snack(f"backup staged at {staging}")
+        self.show_snack(f"备份已暂存至 {staging}")
 
     async def restore_container(self) -> None:
         if self.file_picker is None:
-            self.show_snack("file picker unavailable on this build")
+            self.show_snack("此版本未提供文件选择器")
             return
         picked = await self.file_picker.pick_files(
-            dialog_title="Restore a container archive", allow_multiple=False
+            dialog_title="选择容器备份归档文件", allow_multiple=False
         )
         if not picked:
             return
         path = picked[0].path
         if not path:
-            self.show_snack("that file's location is unavailable, pick it again")
+            self.show_snack("无法获取该文件路径，请重新选择")
             return
         outcome = await asyncio.to_thread(self.proot.restore_container, path)
         self.show_snack(
-            "container restored" if outcome.ok else self.proot.friendly_job_error(outcome)
+            "容器已恢复" if outcome.ok else self.proot.friendly_job_error(outcome)
         )
         await self.refresh_containers()
-        if outcome.ok:
-            await self.ad_service.show_interstitial()
 
     async def copy_path(
         self, source: str, destination: str, move: bool = False, recursive: bool = True
@@ -145,14 +140,13 @@ class ContainerActions:
         source = source.strip()
         destination = destination.strip()
         if not source or not destination:
-            self.show_snack("copy needs a source and a destination")
+            self.show_snack("请填写源路径和目标路径")
             return
-        await self.ad_service.show_interstitial()
         outcome = await asyncio.to_thread(
             self.proot.copy_path, source, destination, move, recursive=recursive
         )
         self.show_snack(
-            f"copied {source} -> {destination}"
+            f"已复制 {source} -> {destination}"
             if outcome.ok
             else self.proot.friendly_job_error(outcome)
         )
@@ -163,14 +157,13 @@ class ContainerActions:
         source = source.strip()
         destination = destination.strip()
         if not source or not destination:
-            self.show_snack("sync needs a source and a destination")
+            self.show_snack("请填写源路径和目标路径")
             return
-        await self.ad_service.show_interstitial()
         outcome = await asyncio.to_thread(
             self.proot.sync_path, source, destination, checksum, delete
         )
         self.show_snack(
-            f"synced {source} -> {destination}"
+            f"已同步 {source} -> {destination}"
             if outcome.ok
             else self.proot.friendly_job_error(outcome)
         )
@@ -244,11 +237,11 @@ class ContainerActions:
         self.page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(
-                    f"Container: {name}",
+                    f"容器详情：{name}",
                     size=tokens.FONT_LG,
                     weight=ft.FontWeight.BOLD,
                 ),
                 content=content,
-                actions=[ft.TextButton("Close", on_click=lambda _e: self.page.pop_dialog())],
+                actions=[ft.TextButton("关闭", on_click=lambda _e: self.page.pop_dialog())],
             )
         )

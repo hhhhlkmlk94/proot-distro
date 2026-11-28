@@ -1,10 +1,4 @@
-"""Settings — Display defaults, rendered INLINE on the Settings screen.
-
-The owner's ruling (2026-11-15): the display defaults belong on the page next
-to the terminal defaults, not behind their own subscreen. Related options share
-a line, each line has a tiny label, and the advanced Xvnc/audio surface stays
-the same scrollable ExpansionTile.
-"""
+"""Settings — Display defaults, rendered INLINE on the Settings screen."""
 
 from __future__ import annotations
 
@@ -57,35 +51,35 @@ def build_display_defaults(on_change=None) -> ft.Control:
     """The display-default surface, inline: image → viewer → advanced."""
     return ft.Column(
         controls=[
-            _tiny("Image"),
+            _tiny("画面参数"),
             _line(
                 [
                     _pill(
                         "depth",
-                        "Depth",
+                        "色深",
                         ft.Icons.LAYERS_ROUNDED,
-                        (("16", "16-bit"), ("24", "24-bit"), ("32", "32-bit")),
+                        (("16", "16 位"), ("24", "24 位"), ("32", "32 位")),
                         on_change,
                     ),
                     _pill(
                         "quality",
-                        "Quality",
+                        "画质",
                         ft.Icons.HIGH_QUALITY_ROUNDED,
                         (("50", "50"), ("70", "70"), ("85", "85"), ("95", "95")),
                         on_change,
                     ),
                     _pill(
                         "compression",
-                        "Compression",
+                        "压缩",
                         ft.Icons.COMPRESS_ROUNDED,
-                        (("2", "Fast"), ("6", "Balanced"), ("9", "Smallest")),
+                        (("2", "快速"), ("6", "均衡"), ("9", "最小体积")),
                         on_change,
                     ),
                     _pill(
                         "fps",
-                        "Frame rate",
+                        "帧率",
                         ft.Icons.SPEED_ROUNDED,
-                        (("15", "15 /s"), ("30", "30 /s"), ("60", "60 /s")),
+                        (("15", "15 帧/秒"), ("30", "30 帧/秒"), ("60", "60 帧/秒")),
                         on_change,
                     ),
                 ]
@@ -94,10 +88,10 @@ def build_display_defaults(on_change=None) -> ft.Control:
                 [
                     _pill(
                         "geometry",
-                        "Resolution",
+                        "分辨率",
                         ft.Icons.ASPECT_RATIO_ROUNDED,
                         (
-                            ("auto", "Match this phone"),
+                            ("auto", "匹配当前屏幕"),
                             ("1280x720", "1280 x 720"),
                             ("1600x900", "1600 x 900"),
                             ("1920x1080", "1920 x 1080"),
@@ -106,36 +100,36 @@ def build_display_defaults(on_change=None) -> ft.Control:
                     ),
                     _pill(
                         "resize",
-                        "Fit",
+                        "缩放适配",
                         ft.Icons.FIT_SCREEN_ROUNDED,
                         (
-                            ("scale", "Fit the whole desktop"),
-                            ("remote", "Remote resize"),
-                            ("off", "Actual size"),
+                            ("scale", "缩放适应屏幕"),
+                            ("remote", "远程自适应尺寸"),
+                            ("off", "原始尺寸"),
                         ),
                         on_change,
                     ),
                     _pill(
                         "orientation",
-                        "Full screen",
+                        "全屏方向",
                         ft.Icons.SCREEN_LOCK_LANDSCAPE_ROUNDED,
                         (
-                            ("landscape", "Landscape"),
-                            ("portrait", "Portrait"),
-                            ("auto", "System"),
+                            ("landscape", "横屏"),
+                            ("portrait", "竖屏"),
+                            ("auto", "跟随系统"),
                         ),
                         on_change,
                     ),
                 ]
             ),
-            _tiny("Viewer & input"),
+            _tiny("查看器与输入"),
             _line(
                 [
-                    _switch_row("Clipboard sync", "clipboard", True),
-                    _switch_row("View only", "view_only", False),
-                    _switch_row("Kick other viewers", "disconnect_clients", False),
-                    _switch_row("LAN: Wi-Fi devices", "lan", False),
-                    _switch_row("Public URL tunnel", "tunnel", False),
+                    _switch_row("剪贴板同步", "clipboard", True),
+                    _switch_row("仅查看模式", "view_only", False),
+                    _switch_row("踢出其他查看端", "disconnect_clients", False),
+                    _switch_row("局域网：Wi-Fi 设备可访问", "lan", False),
+                    _switch_row("公网 URL 隧道", "tunnel", False),
                 ]
             ),
             _advanced_display_controls(),

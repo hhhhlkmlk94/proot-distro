@@ -19,63 +19,63 @@ def container_menu_items(page: ft.Page, methods, cname: str) -> list[ft.PopupMen
     return [
         ft.PopupMenuItem(
             icon=ft.Icons.TERMINAL_ROUNDED,
-            content=ft.Text("Shell with options…", size=tokens.FONT_SM),
+            content=ft.Text("带参数打开终端…", size=tokens.FONT_SM),
             on_click=lambda _e: ask_shell_options(page, methods, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.APPS_ROUNDED,
-            content=ft.Text("Apps on display…", size=tokens.FONT_SM),
+            content=ft.Text("显示中的应用…", size=tokens.FONT_SM),
             on_click=lambda _e: page.run_task(methods.open_display, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.EDIT_ROUNDED,
-            content=ft.Text("Rename", size=tokens.FONT_SM),
+            content=ft.Text("重命名", size=tokens.FONT_SM),
             on_click=lambda _e: ask_rename(page, methods, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.ARCHIVE_ROUNDED,
-            content=ft.Text("Backup snapshot", size=tokens.FONT_SM),
+            content=ft.Text("备份快照", size=tokens.FONT_SM),
             on_click=lambda _e: ask_backup(page, methods, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.UNARCHIVE_ROUNDED,
-            content=ft.Text("Restore from backup…", size=tokens.FONT_SM),
+            content=ft.Text("从备份恢复…", size=tokens.FONT_SM),
             on_click=lambda _e: _confirm_restore(page, methods),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.FOLDER_COPY_ROUNDED,
-            content=ft.Text("Copy a path", size=tokens.FONT_SM),
+            content=ft.Text("复制路径", size=tokens.FONT_SM),
             on_click=lambda _e: ask_copy(page, methods, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.SYNC_ROUNDED,
-            content=ft.Text("Sync folder", size=tokens.FONT_SM),
+            content=ft.Text("同步目录", size=tokens.FONT_SM),
             on_click=lambda _e: ask_sync(page, methods, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.FOLDER_OPEN_ROUNDED,
-            content=ft.Text("Browse files", size=tokens.FONT_SM),
+            content=ft.Text("浏览文件", size=tokens.FONT_SM),
             on_click=lambda _e: browse_files(page, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.INFO_OUTLINE_ROUNDED,
-            content=ft.Text("Inspect container", size=tokens.FONT_SM),
+            content=ft.Text("检查容器详情", size=tokens.FONT_SM),
             on_click=lambda _e: page.run_task(methods.inspect_container, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.PLAY_CIRCLE_ROUNDED,
-            content=ft.Text("Run command", size=tokens.FONT_SM),
+            content=ft.Text("运行命令", size=tokens.FONT_SM),
             on_click=lambda _e: ask_run(page, methods, cname),
         ),
         ft.PopupMenuItem(content=ft.Divider(height=1)),
         ft.PopupMenuItem(
             icon=ft.Icons.RESTART_ALT_ROUNDED,
-            content=ft.Text("Reset", size=tokens.FONT_SM, color=theme.warn()),
+            content=ft.Text("重置", size=tokens.FONT_SM, color=theme.warn()),
             on_click=lambda _e: ask_reset(page, methods, cname),
         ),
         ft.PopupMenuItem(
             icon=ft.Icons.DELETE_FOREVER_ROUNDED,
-            content=ft.Text("Remove", size=tokens.FONT_SM, color=theme.warn()),
+            content=ft.Text("移除", size=tokens.FONT_SM, color=theme.warn()),
             on_click=lambda _e: ask_remove(page, methods, cname),
         ),
     ]

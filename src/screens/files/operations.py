@@ -34,10 +34,10 @@ async def handle_paste_image(page: ft.Page, container: str, guest_dir: str, refr
     try:
         data = await clipboard.get_image()
     except Exception as exc:
-        show_snack(page, f"clipboard image unavailable: {exc}")
+        show_snack(page, f"无法读取剪贴板图片：{exc}")
         return
     if not data:
-        show_snack(page, "the clipboard has no image")
+        show_snack(page, "剪贴板中没有图片")
         return
     name = f"clipboard-{int(time.time())}.png"
     try:
@@ -45,9 +45,9 @@ async def handle_paste_image(page: ft.Page, container: str, guest_dir: str, refr
             container_files_service.write_file_bytes, container, guest_dir, name, data
         )
     except Exception as exc:
-        show_snack(page, f"could not save the image: {exc}")
+        show_snack(page, f"保存图片失败：{exc}")
         return
-    show_snack(page, f"pasted {name}")
+    show_snack(page, f"已粘贴 {name}")
     refresh()
 
 
@@ -87,7 +87,7 @@ def preview_file(page: ft.Page, container: str, file_path: str) -> None:
                     border=ft.NoInputBorder(),
                 )
 
-            actions = [ft.TextButton("Close", on_click=lambda _e: page.pop_dialog())]
+            actions = [ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog())]
 
             def _run_in_dialog(_e) -> None:
                 page.pop_dialog()
@@ -137,25 +137,25 @@ def preview_file(page: ft.Page, container: str, file_path: str) -> None:
             run_actions = ft.Row(
                 controls=[
                     ft.FilledButton(
-                        "Run",
+                        "运行",
                         icon=ft.Icons.PLAY_CIRCLE_ROUNDED,
                         on_click=_run_in_dialog,
                         height=tokens.CONTROL_SM,
-                        tooltip="Run here and watch the output (no screen switch)",
+                        tooltip="在此窗口中直接运行并查看输出（不切换界面）",
                     ),
                     ft.OutlinedButton(
-                        "Display",
+                        "在显示中运行",
                         icon=ft.Icons.DESKTOP_WINDOWS_ROUNDED,
                         on_click=_run_in_display,
                         height=tokens.CONTROL_SM,
-                        tooltip="Run in the viewer (GUI apps)",
+                        tooltip="在 X11 查看器中运行（适用于图形界面程序）",
                     ),
                     ft.OutlinedButton(
-                        "Terminal",
+                        "在终端运行",
                         icon=ft.Icons.TERMINAL_ROUNDED,
                         on_click=_run_in_terminal,
                         height=tokens.CONTROL_SM,
-                        tooltip="Run in an interactive shell (full-screen apps)",
+                        tooltip="在交互式终端中运行（适用于全屏命令行程序）",
                     ),
                 ],
                 spacing=tokens.SPACE_XS,
@@ -195,7 +195,7 @@ def preview_file(page: ft.Page, container: str, file_path: str) -> None:
         except Exception as exc:
             from components.snack import show_snack
 
-            show_snack(page, f"Cannot preview file: {exc}")
+            show_snack(page, f"无法预览文件：{exc}")
 
     page.run_task(_read)
 
@@ -207,7 +207,7 @@ def open_new_folder_dialog(
     load_dir: Callable[[], None],
     _e=None,
 ) -> None:
-    folder_field = house_field(label="Folder Name", hint="e.g. scripts", autofocus=True)
+    folder_field = house_field(label="文件夹名称", hint="例如 scripts", autofocus=True)
 
     def _create(_e=None) -> None:
         name = (folder_field.value or "").strip()
@@ -227,18 +227,18 @@ def open_new_folder_dialog(
             except Exception as exc:
                 from components.snack import show_snack
 
-                show_snack(page, f"Create folder failed: {exc}")
+                show_snack(page, f"创建文件夹失败：{exc}")
 
         page.run_task(_do_create)
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("New Folder", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text("新建文件夹", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=folder_field,
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Create",
+                    "创建",
                     on_click=_create,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)
@@ -273,32 +273,32 @@ def open_delete_dialog(
                 if errors:
                     from components.snack import show_snack
 
-                    show_snack(page, f"Delete errors: {', '.join(errors)}")
+                    show_snack(page, f"删除出错：{', '.join(errors)}")
                 set_selected_items(set())
                 set_selection_mode(False)
                 load_dir()
             except Exception as exc:
                 from components.snack import show_snack
 
-                show_snack(page, f"Delete failed: {exc}")
+                show_snack(page, f"删除失败：{exc}")
 
         page.run_task(_do_delete)
 
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                f"Delete {len(items_list)} item(s)?",
+                f"确认删除选中的 {len(items_list)} 项？",
                 size=tokens.FONT_LG,
                 weight=ft.FontWeight.BOLD,
             ),
             content=ft.Text(
-                "This action permanently removes the selected files and folders from the container.",
+                "此操作将永久从容器中删除所选文件与文件夹。",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Delete",
+                    "删除",
                     on_click=_confirm_delete,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL),
@@ -320,10 +320,10 @@ async def handle_upload(
     if picker is None:
         from components.snack import show_snack
 
-        show_snack(page, "File picker is unavailable on this build")
+        show_snack(page, "此版本未提供文件选择器")
         return
     picked = await picker.pick_files(
-        dialog_title="Upload File into Container",
+        dialog_title="选择要上传到容器的文件",
         allow_multiple=True,
         with_data=True,
     )
@@ -349,7 +349,7 @@ async def handle_upload(
         except Exception as exc:
             from components.snack import show_snack
 
-            show_snack(page, f"Upload error: {exc}")
+            show_snack(page, f"上传失败：{exc}")
     load_dir()
 
 
@@ -412,10 +412,10 @@ async def handle_download(
         else:
             picker = getattr(page, "file_picker", None)
             if picker is None:
-                show_snack(page, "File picker is unavailable on this build")
+                show_snack(page, "此版本未提供文件选择器")
                 continue
             local_path_str = await picker.save_file(
-                dialog_title=f"Save {default_name}", file_name=default_name
+                dialog_title=f"保存 {default_name}", file_name=default_name
             )
             if not local_path_str:
                 continue
@@ -426,12 +426,12 @@ async def handle_download(
             bgcolor=ft.Colors.with_opacity(tokens.OPACITY_MEDIUM, theme.primary()),
         )
         status_text = ft.Text(
-            ("Zipping folder… this can take a while" if is_dir else f"Saving {default_name}…"),
+            ("正在打包目录…请稍候" if is_dir else f"正在保存 {default_name}…"),
             size=tokens.FONT_XS,
             color=theme.text_dim(),
         )
         dl_dialog = ft.AlertDialog(
-            title=ft.Text(f"Downloading {default_name}", size=tokens.FONT_SM),
+            title=ft.Text(f"正在下载 {default_name}", size=tokens.FONT_SM),
             content=ft.Column(
                 controls=[prog_bar, status_text], spacing=tokens.SPACE_SM, tight=True
             ),
@@ -453,19 +453,16 @@ async def handle_download(
                             [ft.ShareFile.from_path(str(local_path))],
                             title=f"{container}: {default_name}",
                         )
-                        show_snack(page, "ready: choose where to save it")
-                        # The staged copy has done its job; remove it after the
-                        # receiving app has had time to read it (no more orphan
-                        # exports sitting in temp until the 24h sweep).
+                        show_snack(page, "文件已就绪，请选择保存位置")
                         page.run_task(_remove_later, local_path)
                     except Exception as exc:
-                        show_snack(page, f"export staged at {local_path} ({exc})")
+                        show_snack(page, f"导出已暂存至 {local_path}（{exc}）")
                 else:
-                    show_snack(page, f"export staged at {local_path}")
+                    show_snack(page, f"导出已暂存至 {local_path}")
             else:
-                show_snack(page, f"Saved to {local_path}")
+                show_snack(page, f"已保存至 {local_path}")
         except Exception as exc:
-            show_snack(page, f"Download failed for {base}: {exc}")
+            show_snack(page, f"{base} 下载失败：{exc}")
         finally:
             try:
                 page.pop_dialog()

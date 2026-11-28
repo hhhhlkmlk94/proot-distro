@@ -1,5 +1,5 @@
 """App-level actions split out of AppController (theme, credentials, updates,
-lifecycle, page-error routing, ads privacy)."""
+lifecycle, page-error routing)."""
 
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ class AppMiscMixin:
         """Unhandled page errors are logged and shown, never silent."""
         detail = str(getattr(e, "data", "") or e)
         logger.error("page error: %s", detail)
-        self.show_snack(f"internal error: {detail[: tokens.SNACK_DETAIL_MAX_CHARS]}")
+        self.show_snack(f"内部错误：{detail[: tokens.SNACK_DETAIL_MAX_CHARS]}")
 
     def _on_connectivity(self, e) -> None:
         from core.state import _is_online
@@ -138,7 +138,7 @@ class AppMiscMixin:
             logger.debug("battery level probe failed: %s", exc)
             return
         if isinstance(level, int) and level < LOW_BATTERY_PCT:
-            self.show_snack(f"battery at {level}%, keep the app open during the install")
+            self.show_snack(f"当前电量 {level}%，安装期间请保持应用在前台运行")
 
     async def set_docker_token(self, token: str) -> None:
         """Docker Hub credentials — upstream's PD_DOCKER_AUTH needs
@@ -146,9 +146,7 @@ class AppMiscMixin:
         breaks even anonymous pulls (device audit 2026-11-14)."""
         token = token.strip()
         if token and ":" not in token:
-            self.show_snack(
-                "Docker credentials need the form username:token. A bare token breaks pulls"
-            )
+            self.show_snack("Docker 凭据格式须为「用户名:令牌」，仅填写令牌会导致拉取失败")
             return
         state.docker_token = token
         if token:
@@ -157,9 +155,7 @@ class AppMiscMixin:
             os.environ.pop("PD_DOCKER_AUTH", None)
         if self.prefs is not None:
             await self.prefs.set(PREF_DOCKER_TOKEN, token)
-        self.show_snack(
-            "Docker Hub credentials saved" if token else "Docker Hub credentials cleared"
-        )
+        self.show_snack("已保存 Docker Hub 凭据" if token else "已清除 Docker Hub 凭据")
 
     async def set_theme_mode(self, mode: str) -> None:
         if mode not in _THEME_MODES:
@@ -251,7 +247,7 @@ class AppMiscMixin:
         name = str(data.get("name") or "").strip()
         cmd = str(data.get("cmd") or "").strip()
         if not cmd:
-            self.show_snack("a preset needs a command")
+            self.show_snack("预设需要填写启动命令")
             return
         if not name:
             name = cmd.split()[0].rsplit("/", 1)[-1]
@@ -284,7 +280,7 @@ class AppMiscMixin:
             await prefs.set(PREF_APP_PRESETS, json.dumps(current))
         except Exception as exc:
             logger.debug("app presets persist failed: %s", exc)
-        self.show_snack(f"preset '{entry['name']}' saved")
+        self.show_snack(f"已保存预设 “{entry['name']}”")
 
     async def delete_app_preset(self, name: str) -> None:
         """Remove a launch preset by name."""
@@ -331,21 +327,21 @@ class AppMiscMixin:
             logger.debug("terminal settings persist failed: %s", exc)
 
     async def check_updates_now(self) -> None:
-        """Manual check from Settings -> About (the startup check is throttled)."""
+        """Manual check from Settings (the startup check is throttled)."""
         from services.update_service import check_for_update
 
-        self.show_snack("checking for updates…")
+        self.show_snack("正在检查更新…")
         try:
             data = await check_for_update()
         except Exception as exc:
-            self.show_snack(f"update check failed: {exc}")
+            self.show_snack(f"检查更新失败：{exc}")
             return
         if data:
             from components.update_dialog import show_update_dialog
 
             show_update_dialog(self.page, data)
         else:
-            self.show_snack("this build is up to date")
+            self.show_snack("当前已是最新版本")
 
     async def replay_onboarding(self) -> None:
         prefs = getattr(self, "prefs", None)
@@ -355,17 +351,6 @@ class AppMiscMixin:
             except Exception as exc:
                 logger.debug("onboarding reset failed: %s", exc)
         state.onboarding_done = False
-
-    async def show_privacy_options(self) -> None:
-        outcome = await self.ad_service.show_privacy_options()
-        if outcome == "form_shown":
-            self.show_snack("Privacy options updated")
-        elif outcome == "not_required":
-            self.show_snack("Privacy options are not required in your region")
-        elif outcome == "no_manager":
-            self.show_snack("Privacy options are unavailable in this build")
-        else:
-            self.show_snack(f"Privacy options failed: {outcome}")
 
     # ── container actions ─────────────────────────────────────────────────────
 

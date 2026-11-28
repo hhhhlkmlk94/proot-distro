@@ -1,8 +1,4 @@
-"""Settings dialogs as module-level functions (moved out of SettingsView).
-
-Each takes its dependencies explicitly (page / state bits / callbacks) so the
-component in __init__.py stays a thin assembly of cards + rows.
-"""
+"""Settings dialogs as module-level functions."""
 
 from __future__ import annotations
 
@@ -19,8 +15,7 @@ _TERMINAL_DISPLAY_LINES = 500
 
 
 def open_debugging_output(page: ft.Page) -> None:
-    """The full diagnostic log (Settings shows the last 20 lines inline): app
-    logs in a green on-dark monospace box, with Copy / Clear / Close."""
+    """The full diagnostic log."""
     from core.logger_handler import in_memory_log_handler
     from core.shared_services import launch_url
 
@@ -31,7 +26,7 @@ def open_debugging_output(page: ft.Page) -> None:
     log_text = ft.Text(
         value="\n".join(logs_list)
         if logs_list
-        else "No activity recorded yet.\nApp logs will appear here.",
+        else "暂无运行日志记录。\n应用日志将显示在此处。",
         size=tokens.FONT_XS,
         font_family=tokens.MONO_FONT,
         color=theme.ok(),
@@ -46,7 +41,7 @@ def open_debugging_output(page: ft.Page) -> None:
             if clipboard is None:
                 return
             await clipboard.set("\n".join(in_memory_log_handler.get_logs()))
-            show_snack(page, "Logs copied to clipboard")
+            show_snack(page, "日志已复制到剪贴板")
 
         page.run_task(_do_copy)
 
@@ -59,13 +54,11 @@ def open_debugging_output(page: ft.Page) -> None:
             if clipboard is not None:
                 await clipboard.set("\n".join(in_memory_log_handler.get_logs()))
             await launch_url(GITHUB_ISSUES_URL, page)
-            show_snack(page, "Logs copied. Paste them into the new GitHub issue")
+            show_snack(page, "日志已复制，可在新建 GitHub Issue 时粘贴")
 
         page.run_task(_do_report)
 
     def _clear_logs(_e):
-        # Reopen the dialog so the log re-renders fresh (the house guard
-        # forbids imperative control mutations in screens/).
         in_memory_log_handler.clear_logs()
         with contextlib.suppress(Exception):
             page.pop_dialog()
@@ -77,7 +70,7 @@ def open_debugging_output(page: ft.Page) -> None:
             controls=[
                 ft.Icon(ft.Icons.TERMINAL_ROUNDED, color=theme.primary(), size=tokens.ICON_MD),
                 ft.Text(
-                    "Debugging output",
+                    "调试输出",
                     size=tokens.FONT_MD,
                     weight=ft.FontWeight.BOLD,
                     color=theme.primary(),
@@ -91,8 +84,7 @@ def open_debugging_output(page: ft.Page) -> None:
             content=ft.Column(
                 controls=[
                     ft.Text(
-                        "App diagnostics: sessions, installs, ads, errors. When something "
-                        "goes wrong, Copy Logs and paste them into a GitHub issue.",
+                        "应用诊断日志：会话、安装与错误记录。遇到问题时可点击「复制日志」并反馈到 GitHub。",
                         size=tokens.FONT_XS,
                         color=theme.text_dim(),
                     ),
@@ -117,10 +109,10 @@ def open_debugging_output(page: ft.Page) -> None:
             width=tokens.DIALOG_WIDTH_LG,
         ),
         actions=[
-            ft.TextButton("Copy Logs", icon=ft.Icons.COPY_ROUNDED, on_click=_copy_logs),
-            ft.TextButton("Report on GitHub", icon=ft.Icons.BUG_REPORT_ROUNDED, on_click=_report),
-            ft.TextButton("Clear", icon=ft.Icons.DELETE_SWEEP_ROUNDED, on_click=_clear_logs),
-            ft.TextButton("Close", on_click=lambda _e: page.pop_dialog()),
+            ft.TextButton("复制日志", icon=ft.Icons.COPY_ROUNDED, on_click=_copy_logs),
+            ft.TextButton("到 GitHub 反馈", icon=ft.Icons.BUG_REPORT_ROUNDED, on_click=_report),
+            ft.TextButton("清空", icon=ft.Icons.DELETE_SWEEP_ROUNDED, on_click=_clear_logs),
+            ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog()),
         ],
         actions_alignment=ft.MainAxisAlignment.END,
     )
@@ -133,7 +125,7 @@ def open_changelog(page: ft.Page) -> None:
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                f"What's New in {APP_NAME} v{APP_VERSION}",
+                f"{APP_NAME} v{APP_VERSION} 更新说明",
                 size=tokens.FONT_LG,
                 weight=ft.FontWeight.BOLD,
             ),
@@ -143,7 +135,7 @@ def open_changelog(page: ft.Page) -> None:
                 tight=True,
                 scroll=ft.ScrollMode.AUTO,
             ),
-            actions=[ft.TextButton("Close", on_click=lambda _e: page.pop_dialog())],
+            actions=[ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog())],
         )
     )
 
@@ -152,7 +144,7 @@ def show_storage_dialog(page: ft.Page, detail: dict) -> None:
     roots = detail.get("roots", {})
     rows: list[ft.Control] = [
         ft.Text(
-            "Flet app-storage roots",
+            "应用存储根目录",
             size=tokens.FONT_SM,
             weight=ft.FontWeight.BOLD,
             color=theme.text(),
@@ -177,7 +169,7 @@ def show_storage_dialog(page: ft.Page, detail: dict) -> None:
         ),
         ft.Divider(height=tokens.HAIRLINE, color=theme.glass_border()),
         ft.Text(
-            "proot-distro areas",
+            "proot-distro 占用分布",
             size=tokens.FONT_SM,
             weight=ft.FontWeight.BOLD,
             color=theme.text(),
@@ -197,7 +189,7 @@ def show_storage_dialog(page: ft.Page, detail: dict) -> None:
         area = detail.get(key) or {}
         rows.append(
             ft.Text(
-                f"{label}  {_fmt_size(area.get('bytes', 0))} · {area.get('count', 0)} file(s)",
+                f"{label}  {_fmt_size(area.get('bytes', 0))} · {area.get('count', 0)} 个文件",
                 size=tokens.FONT_XS,
                 color=theme.text_dim(),
                 selectable=True,
@@ -207,7 +199,7 @@ def show_storage_dialog(page: ft.Page, detail: dict) -> None:
     rows.append(ft.Divider(height=tokens.HAIRLINE, color=theme.glass_border()))
     rows.append(
         ft.Text(
-            "Busy locks: " + (", ".join(busy) if busy else "none"),
+            "活动锁：" + (", ".join(busy) if busy else "无"),
             size=tokens.FONT_XS,
             color=theme.warn() if busy else theme.text_dim(),
             selectable=True,
@@ -215,11 +207,11 @@ def show_storage_dialog(page: ft.Page, detail: dict) -> None:
     )
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("Storage Layout", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text("存储分布详情", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Column(
                 controls=rows, spacing=tokens.SPACE_XS, tight=True, scroll=ft.ScrollMode.AUTO
             ),
-            actions=[ft.TextButton("Close", on_click=lambda _e: page.pop_dialog())],
+            actions=[ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog())],
         )
     )
 
@@ -236,24 +228,23 @@ def open_storage_detail(page: ft.Page, methods) -> None:
 
 def open_probe_dialog(page: ft.Page, probe_passed: bool, probe_summary: str, check_probe) -> None:
     async def _force_check_probe() -> None:
-        # The explicit "check" always re-probes (bootstrap_env is memoized).
         await check_probe(True)
 
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                "System Environment Probe", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
+                "系统环境探测", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
             ),
             content=ft.Column(
                 controls=[
                     ft.Text(
-                        f"Probe status: {'PASSED' if probe_passed else 'WARNING'}",
+                        f"探测状态：{'通过' if probe_passed else '警告'}",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.BOLD,
                         color=theme.ok() if probe_passed else theme.warn(),
                     ),
                     ft.Text(
-                        probe_summary or "Environment probe passed.",
+                        probe_summary or "环境探测通过。",
                         size=tokens.FONT_XS,
                         color=theme.text_dim(),
                     ),
@@ -263,10 +254,10 @@ def open_probe_dialog(page: ft.Page, probe_passed: bool, probe_summary: str, che
             ),
             actions=[
                 ft.TextButton(
-                    "Re-check",
+                    "重新检测",
                     on_click=lambda _e: (page.pop_dialog(), page.run_task(_force_check_probe)),
                 ),
-                ft.TextButton("Close", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog()),
             ],
         )
     )
@@ -275,9 +266,9 @@ def open_probe_dialog(page: ft.Page, probe_passed: bool, probe_summary: str, che
 def open_licenses(page: ft.Page) -> None:
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("Open-Source Licenses", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text("开源许可协议", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=licenses_view(),
-            actions=[ft.TextButton("Close", on_click=lambda _e: page.pop_dialog())],
+            actions=[ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog())],
         )
     )
 
@@ -291,14 +282,14 @@ def confirm_exit(page: ft.Page, on_yes) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("Exit the app?", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text("确认退出应用？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Text(
-                "Every shell and display session stops. Container files stay on this device.",
+                "这将终止所有运行中的终端和显示会话，但容器文件仍安全保留在设备上。",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
-                ft.FilledButton("Exit", on_click=_yes),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
+                ft.FilledButton("退出", on_click=_yes),
             ],
         )
     )
@@ -308,17 +299,16 @@ def confirm_clear_cache(page: ft.Page, on_yes) -> None:
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                "Clear cached downloads?", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
+                "确认清除下载缓存？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
             ),
             content=ft.Text(
-                "Removes downloaded OCI image layers. Installed containers "
-                "continue working without interruption.",
+                "将移除已下载的 OCI 镜像缓存层，已安装的容器不会受到任何影响。",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Clear",
+                    "清除",
                     on_click=lambda _e: (page.pop_dialog(), on_yes()),
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL),
@@ -334,16 +324,16 @@ def confirm_remove_cached(page: ft.Page, identifier: str, on_yes) -> None:
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                f"Remove cached image {identifier}?", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
+                f"确认移除缓存镜像 {identifier}？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
             ),
             content=ft.Text(
-                f"Removes the cached layers for {identifier}. Installed containers remain operational.",
+                f"将移除 {identifier} 的缓存数据层，已安装的容器仍可正常运行。",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Remove",
+                    "移除",
                     on_click=lambda _e: (page.pop_dialog(), on_yes()),
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL),
@@ -367,8 +357,8 @@ def confirm_simple(page: ft.Page, title: str, body: str, label: str, on_yes) -> 
             title=ft.Text(title, size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Text(body, size=tokens.FONT_SM),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
-                ft.FilledButton("Clear" if label == "Clear" else label, on_click=_yes),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
+                ft.FilledButton(label, on_click=_yes),
             ],
         )
     )

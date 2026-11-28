@@ -176,15 +176,11 @@ def test_build_view_renders_in_renderer_context():
     assert component._b is not None
 
 
-def test_files_view_keeps_responsive_list_and_banner():
+def test_files_view_keeps_responsive_list_and_no_banners():
     pkg = ROOT / "src" / "screens" / "files"
     source = "\n".join(f.read_text(encoding="utf-8") for f in sorted(pkg.glob("*.py")))
 
-    assert "pooled_banner_ad(AD_SLOT_FILES, page)" in source
-    # Picker banner lives INSIDE the list: always after the last container,
-    # plus after every 5th when there are more than 5 containers.
-    assert 'pooled_banner_ad(f"files-picker-{banner_count}", page)' in source
-    assert "idx == total or (total > AD_EVERY_ROWS and idx % AD_EVERY_ROWS == 0)" in source
+    assert "pooled_banner_ad" not in source
     init_src = (pkg / "__init__.py").read_text(encoding="utf-8")
     assert init_src.count("scroll=ft.ScrollMode.AUTO") == 1
     # No card wrapper around the list: it expands to the bottom edge.
@@ -204,7 +200,7 @@ def test_licenses_view_has_compliance_content():
     blob = "\n".join(texts)
     assert "Source code offer" in blob
     assert "GPL-2.0" in blob and "GPL-3.0" in blob
-    assert "Software in the Public Interest" in blob  # Debian attribution
+    assert "Debian" in blob  # Debian attribution
     assert "Canonical" in blob  # Ubuntu attribution
     assert "termux/proot" in blob  # upstream source pointers
 
@@ -349,7 +345,7 @@ def test_update_dialog_recheck_button_schedules_the_coroutine():
     page = _Page()
     update_dialog.show_update_dialog(page, None)
     actions = list(getattr(page.dialog, "actions", []))
-    recheck = next(b for b in actions if getattr(b, "content", "") == "Check for Updates")
+    recheck = next(b for b in actions if getattr(b, "content", "") == "检查更新")
     recheck.on_click(None)
     assert scheduled, "the button must page.run_task(...) — not call the coroutine"
     handler, _args = scheduled[0]
@@ -420,12 +416,12 @@ def test_help_is_the_one_reference_surface():
     root = Path(__file__).resolve().parents[1]
     help_src = (root / "src" / "screens" / "help" / "__init__.py").read_text(encoding="utf-8")
     for section in (
-        "Getting started",
-        "Terminal",
-        "Display viewer",
-        "Resources",
-        "Diagnostics",
-        "About",
+        "快速上手",
+        "终端使用",
+        "显示查看器",
+        "相关资源",
+        "诊断与排查",
+        "关于说明",
     ):
         assert section in help_src, section
     for path in (

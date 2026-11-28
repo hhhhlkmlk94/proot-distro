@@ -60,25 +60,25 @@ def show_full_output_dialog(page: ft.Page, entry) -> None:
         # the snack still claims success (device audit 2026-11-13).
         clipboard = getattr(page, "clipboard", None)
         if clipboard is None:
-            show_snack(page, "clipboard unavailable")
+            show_snack(page, "剪贴板不可用")
             return
 
         async def _do() -> None:
             await clipboard.set(text)
-            show_snack(page, "full output copied to clipboard")
+            show_snack(page, "已将完整输出复制到剪贴板")
 
         page.run_task(_do)
 
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                f"Full output: {entry.title or entry.key}",
+                f"完整输出：{entry.title or entry.key}",
                 size=tokens.FONT_LG,
                 weight=ft.FontWeight.BOLD,
             ),
             content=ft.Container(
                 content=ft.Text(
-                    text or "(empty)",
+                    text or "（无输出内容）",
                     font_family=tokens.MONO_FONT,
                     size=tokens.FONT_XXS,
                     selectable=True,
@@ -88,14 +88,14 @@ def show_full_output_dialog(page: ft.Page, entry) -> None:
             ),
             actions=[
                 ft.FilledButton(
-                    f"Copy all ({len(text):,} chars)",
+                    f"全部复制（{len(text):,} 字符）",
                     icon=ft.Icons.COPY_ALL_ROUNDED,
                     on_click=_copy,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)
                     ),
                 ),
-                ft.TextButton("Close", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog()),
             ],
         )
     )
@@ -171,67 +171,67 @@ def build_terminal_fab(
         return _go
 
     items: list[ft.PopupMenuItem] = [
-        _item("New Terminal", ft.Icons.ADD_ROUNDED, lambda _e: on_new_terminal()),
+        _item("新建终端", ft.Icons.ADD_ROUNDED, lambda _e: on_new_terminal()),
         _item(
-            "Copy Selection",
+            "复制选区",
             ft.Icons.COPY_ALL_ROUNDED,
             lambda _e: page.run_task(copy_selection, page, mt),
         ),
         _item(
-            "Copy Full Output",
+            "复制全部输出",
             ft.Icons.COPY_ALL_ROUNDED,
             lambda _e: show_full_output_dialog(page, entry),
         ),
-        _item("Paste", ft.Icons.CONTENT_PASTE_ROUNDED, _mt(lambda: page.run_task(mt.paste_async))),
+        _item("粘贴", ft.Icons.CONTENT_PASTE_ROUNDED, _mt(lambda: page.run_task(mt.paste_async))),
         _item(
-            "Clear Terminal",
+            "清空终端",
             ft.Icons.CLEAR_ALL_ROUNDED,
             on_click=lambda _e: _clear_terminal(entry, mt),
         ),
         ft.PopupMenuItem(),
-        _header("Theme Presets"),
+        _header("配色主题"),
         *[
             _item(name, _THEME_ICONS[name], _set_theme(name), cur_theme == name)
             for name in _THEME_PRESETS
         ],
         ft.PopupMenuItem(),
-        _header("Font Size / Zoom"),
-        _item("Zoom In", ft.Icons.ADD_ROUNDED, on_click=_mt(lambda: mt.zoom_in())),
-        _item("Zoom Out", ft.Icons.REMOVE_ROUNDED, on_click=_mt(lambda: mt.zoom_out())),
-        _item("Reset Zoom", ft.Icons.FIT_SCREEN_ROUNDED, on_click=_mt(lambda: mt.reset_zoom())),
+        _header("字体与缩放"),
+        _item("放大", ft.Icons.ADD_ROUNDED, on_click=_mt(lambda: mt.zoom_in())),
+        _item("缩小", ft.Icons.REMOVE_ROUNDED, on_click=_mt(lambda: mt.zoom_out())),
+        _item("重置缩放", ft.Icons.FIT_SCREEN_ROUNDED, on_click=_mt(lambda: mt.reset_zoom())),
         ft.PopupMenuItem(),
-        _header("Toggle Options"),
+        _header("开关选项"),
         _item(
-            "Cursor Blink",
+            "光标闪烁",
             ft.Icons.VISIBILITY_ROUNDED,
             on_click=_mt(lambda: mt.toggle_cursor_blink()),
             checked=bool(getattr(getattr(mt, "_terminal", None), "cursor_blink", True)),
         ),
         _item(
-            "Search Bar",
+            "搜索栏",
             ft.Icons.SEARCH_ROUNDED,
             on_click=_mt(lambda: mt.toggle_search()),
             checked=bool(getattr(mt, "show_search", False)),
         ),
         ft.PopupMenuItem(),
-        _item("Browse Files", ft.Icons.FOLDER_OPEN_ROUNDED, on_click=lambda _e: on_browse_files()),
+        _item("浏览文件", ft.Icons.FOLDER_OPEN_ROUNDED, on_click=lambda _e: on_browse_files()),
         _item(
-            "Start X display (GUI apps here)",
+            "启动 X 显示（在此运行 GUI 应用）",
             ft.Icons.DESKTOP_WINDOWS_ROUNDED,
             on_click=lambda _e: page.run_task(methods.start_x_display, entry.key),
         ),
         _item(
-            "Help & Shortcuts",
+            "帮助与快捷键",
             ft.Icons.HELP_OUTLINE_ROUNDED,
             on_click=lambda _e: _open_help(page, methods),
         ),
         _item(
-            "Exit Full Screen" if fullscreen else "Full Screen",
+            "退出全屏" if fullscreen else "全屏显示",
             ft.Icons.FULLSCREEN_EXIT_ROUNDED if fullscreen else ft.Icons.FULLSCREEN_ROUNDED,
             on_click=lambda _e: on_toggle_fullscreen(),
         ),
         _item(
-            "Close Shell",
+            "关闭终端",
             ft.Icons.CLOSE_ROUNDED,
             on_click=lambda _e: _confirm_close(
                 page, methods, entry.key, entry.title or entry.container
@@ -248,7 +248,7 @@ def build_terminal_fab(
         ),
         bgcolor=theme.primary(),
         mini=True,
-        tooltip="Terminal actions",
+        tooltip="终端菜单",
     )
 
 
@@ -268,9 +268,9 @@ def open_new_session_sheet(page: ft.Page, methods, manager) -> None:
     if not installed:
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("New Terminal", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
-                content=ft.Text("Install a container first to open a shell.", size=tokens.FONT_SM),
-                actions=[ft.TextButton("Close", on_click=lambda _e: page.pop_dialog())],
+                title=ft.Text("新建终端", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+                content=ft.Text("请先安装一个容器后再打开终端。", size=tokens.FONT_SM),
+                actions=[ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog())],
             )
         )
         return
@@ -282,7 +282,7 @@ def open_new_session_sheet(page: ft.Page, methods, manager) -> None:
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                "New Terminal",
+                "新建终端",
                 size=tokens.FONT_LG,
                 weight=ft.FontWeight.BOLD,
             ),
@@ -292,7 +292,7 @@ def open_new_session_sheet(page: ft.Page, methods, manager) -> None:
                         leading=ft.Icon(ft.Icons.TERMINAL_ROUNDED, color=theme.primary()),
                         title=ft.Text(c, size=tokens.FONT_MD, weight=ft.FontWeight.W_600),
                         subtitle=ft.Text(
-                            "opens a second shell on this container"
+                            "将在该容器上额外开启一个新终端会话"
                             if manager and any(e.container == c for e in manager.entries.values())
                             else "",
                             size=tokens.FONT_XS,
@@ -306,6 +306,6 @@ def open_new_session_sheet(page: ft.Page, methods, manager) -> None:
                 tight=True,
                 scroll=ft.ScrollMode.AUTO,
             ),
-            actions=[ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog())],
+            actions=[ft.TextButton("取消", on_click=lambda _e: page.pop_dialog())],
         )
     )

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import threading
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
 import flet as ft
 import pytest
@@ -122,102 +121,9 @@ async def test_open_session_reports_the_error_without_re_raising(caplog):
     # controller reports through the snack and returns instead.
     await controller.open_session("debian")
 
-    assert state.session_error == "could not open debian: session startup failed"
+    assert state.session_error == "无法打开 debian：session startup failed"
     assert snacks == [state.session_error]
     assert any(record.exc_info for record in caplog.records)
-
-
-@pytest.mark.parametrize(
-    ("method_name", "args"),
-    [
-        ("clear_cache", ()),
-        ("clear_orphan_layers", ()),
-        ("remove_cached_image", ("sha256:abc",)),
-        ("copy_path", ("/source", "/destination")),
-        ("sync_path", ("/source", "/destination")),
-        ("kill_all_sessions", ()),
-        ("kill_session", ("123",)),
-    ],
-)
-@pytest.mark.asyncio
-async def test_major_actions_trigger_interstitial(method_name, args):
-    """Owner ruling 2026-11-14: EVERY major action shows an interstitial; the
-    service owns the one global 60 s cooldown that keeps it from being spam."""
-
-    class ProotStub:
-        def clear_cache(self, orphan=False):
-            return SimpleNamespace(ok=True)
-
-        def remove_cached_image(self, _identifier):
-            return SimpleNamespace(ok=True)
-
-        def copy_path(self, _source, _destination, _move=False, recursive=True):
-            return SimpleNamespace(ok=True)
-
-        def sync_path(self, _source, _destination, _checksum, _delete):
-            return SimpleNamespace(ok=True)
-
-        def kill_session(self, _pid, _all=False, _signal=None):
-            return SimpleNamespace(ok=True)
-
-        @staticmethod
-        def friendly_job_error(_outcome):
-            return "operation failed"
-
-    controller = object.__new__(AppController)
-    controller.proot = ProotStub()
-    controller.ad_service = SimpleNamespace(show_interstitial=AsyncMock())
-    controller.show_snack = lambda _message: None
-    controller.refresh_containers = AsyncMock()
-    state.cache_busy = False
-
-    await getattr(controller, method_name)(*args)
-
-    controller.ad_service.show_interstitial.assert_awaited()
-
-    state.cache_busy = False
-
-
-@pytest.mark.asyncio
-async def test_distro_search_does_not_interrupt_with_interstitial():
-    class ProotStub:
-        @staticmethod
-        def search_images(_query, _limit=20):
-            return []
-
-    controller = object.__new__(AppController)
-    controller.proot = ProotStub()
-    controller.ad_service = SimpleNamespace(show_interstitial=AsyncMock())
-
-    await controller.search_distro("alpine")
-
-    controller.ad_service.show_interstitial.assert_not_awaited()
-
-
-@pytest.mark.parametrize("succeeded", [True, False])
-@pytest.mark.asyncio
-async def test_container_rename_shows_interstitial_only_after_success(succeeded):
-    class ProotStub:
-        @staticmethod
-        def rename_container(_original, _new):
-            return SimpleNamespace(ok=succeeded)
-
-        @staticmethod
-        def friendly_job_error(_outcome):
-            return "rename failed"
-
-    controller = object.__new__(AppController)
-    controller.proot = ProotStub()
-    controller.ad_service = SimpleNamespace(show_interstitial=AsyncMock())
-    controller.show_snack = lambda _message: None
-    controller.refresh_containers = AsyncMock()
-
-    await controller.rename_container("old", "new")
-
-    if succeeded:
-        controller.ad_service.show_interstitial.assert_awaited_once()
-    else:
-        controller.ad_service.show_interstitial.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -232,7 +138,7 @@ async def test_install_is_refused_offline_with_an_honest_reason():
         await controller.install_distro("alpine:latest", "alpine")
     finally:
         state.online = previous
-    assert snacks and "offline" in snacks[0]
+    assert snacks and "离线" in snacks[0]
     assert state.installing is None
 
 
@@ -256,7 +162,7 @@ def test_restore_asks_for_confirmation_first():
 
     src = module_text("screens/container_actions.py", "screens/container_dialogs")
     assert "_confirm_restore" in src
-    assert "Everything currently in the container is lost." in src
+    assert "容器内现有数据会全部丢失。" in src
 
 
 @pytest.mark.asyncio

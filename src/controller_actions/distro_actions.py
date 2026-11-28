@@ -31,11 +31,11 @@ class DistroActions:
         if state.installing:
             return
         if not state.online:
-            self.show_snack("you're offline. Connect to a network to install")
+            self.show_snack("当前处于离线状态，请联网后再安装")
             return
         await self._warn_low_battery()
         if await asyncio.to_thread(self.proot.busy_locks):
-            state.busy_note = "another install is already running"
+            state.busy_note = "已有其他安装任务正在运行"
             return
         # Sanitize: a container name must never contain '/' (upstream
         # require_valid_name rejects it). Derive from the image ref if the
@@ -43,7 +43,7 @@ class DistroActions:
         if not name.strip() or "/" in name:
             name = self._derive_container_name(image)
         state.installing = name or image
-        state.install_stage = "preparing"
+        state.install_stage = "正在准备…"
         state.install_logs = []
         state.install_completed = False
         state.install_dialog_minimized = False
@@ -105,7 +105,7 @@ class DistroActions:
         try:
             outcome = await asyncio.to_thread(_run)
             if outcome.ok:
-                state.install_stage = f"installed {state.installing}"
+                state.install_stage = f"已安装 {state.installing}"
                 self._remember_install(state.installing or name, image, arch, insecure)
             else:
                 state.install_stage = (
@@ -115,7 +115,7 @@ class DistroActions:
                 )
                 self.show_snack(state.install_stage)
         except Exception as exc:
-            state.install_stage = f"install failed: {exc!r}"
+            state.install_stage = f"安装失败：{exc!r}"
             self.show_snack(state.install_stage)
             logger.exception("Could not install %s", image)
             raise
@@ -137,10 +137,9 @@ class DistroActions:
 
                 state.install_completed = True
                 self.page.run_task(
-                    shared_services.announce, f"{name or image} installed", self.page
+                    shared_services.announce, f"{name or image} 安装完成", self.page
                 )
                 state.last_installed = installed_now
-                await self.ad_service.show_interstitial()
 
     @staticmethod
     def _remember_install(container: str, image: str, arch: str | None, insecure: bool) -> None:
@@ -175,14 +174,14 @@ class DistroActions:
 
     async def remove_container(self, name: str) -> None:
         outcome = await asyncio.to_thread(self.proot.remove_container, name)
-        self.show_snack(f"removed {name}" if outcome.ok else self.proot.friendly_job_error(outcome))
+        self.show_snack(
+            f"已移除 {name}" if outcome.ok else self.proot.friendly_job_error(outcome)
+        )
         if outcome.ok:
             from controller_actions.display_actions import invalidate_display_support
 
             invalidate_display_support(name)
         await self.refresh_containers()
-        if outcome.ok:
-            await self.ad_service.show_interstitial()
 
     async def reset_container(self, name: str) -> None:
         meta = self._install_metadata(name)
@@ -203,7 +202,7 @@ class DistroActions:
                 self._remember_install(name, str(meta["image"]), str(meta.get("arch") or ""), True)
         else:
             outcome = await asyncio.to_thread(self.proot.reset_container, name)
-        self.show_snack(f"reset {name}" if outcome.ok else self.proot.friendly_job_error(outcome))
+        self.show_snack(f"已重置 {name}" if outcome.ok else self.proot.friendly_job_error(outcome))
         if outcome.ok:
             # The rootfs changed on disk — drop the cached caps and re-probe.
             from controller_actions.display_actions import invalidate_display_support
@@ -211,37 +210,34 @@ class DistroActions:
             invalidate_display_support(name)
             await self.probe_display(name)
         await self.refresh_containers()
-        if outcome.ok:
-            await self.ad_service.show_interstitial()
 
     async def search_distro(self, query: str, limit: int = SEARCH_LIMIT_DEFAULT) -> None:
-        state.search_status = f"searching “{query}”…"
+        state.search_status = f"正在搜索 “{query}”…"
         try:
             results = await asyncio.to_thread(self.proot.search_images, query, limit)
         except Exception as exc:
             state.search_results = []
-            state.search_status = f"search failed: {_reason(exc)}"
+            state.search_status = f"搜索失败：{_reason(exc)}"
             logger.exception("Distro search failed for %r", query)
             raise
         state.search_results = results
         state.search_status = (
-            f"{len(results)} result(s). Tap one to fill the fields"
+            f"找到 {len(results)} 个结果，点击即可填入安装栏"
             if results
-            else "no results (or the search failed)"
+            else "未找到匹配结果（或搜索失败）"
         )
 
     async def clear_cache(self) -> None:
         if state.cache_busy:
             return
-        await self.ad_service.show_interstitial()
         state.cache_busy = True
         try:
             outcome = await asyncio.to_thread(self.proot.clear_cache)
             self.show_snack(
-                "cached downloads cleared" if outcome.ok else self.proot.friendly_job_error(outcome)
+                "已清除下载缓存" if outcome.ok else self.proot.friendly_job_error(outcome)
             )
         except Exception as exc:
-            self.show_snack(f"cache clear failed: {exc!r}")
+            self.show_snack(f"清除缓存失败：{exc!r}")
             logger.exception("Could not clear the image cache")
             raise
         finally:
@@ -260,25 +256,24 @@ class DistroActions:
             probes = await asyncio.to_thread(probe_cache.drop_all)
             temp_files = await asyncio.to_thread(storage_paths.sweep_temp, 0)
         except Exception as exc:
-            self.show_snack(f"app cache clear failed: {exc!r}")
+            self.show_snack(f"清除应用缓存失败：{exc!r}")
             logger.exception("Could not clear the app cache")
             return
         state.display_support = {}
         state.detected_apps = {}
-        self.show_snack(f"app cache cleared ({probes} probe(s), {temp_files} temp file(s))")
+        self.show_snack(f"已清除应用缓存（{probes} 项探测记录，{temp_files} 个临时文件）")
 
     async def clear_orphan_layers(self) -> None:
         if state.cache_busy:
             return
-        await self.ad_service.show_interstitial()
         state.cache_busy = True
         try:
             outcome = await asyncio.to_thread(self.proot.clear_cache, orphan=True)
             self.show_snack(
-                "orphan layers cleared" if outcome.ok else self.proot.friendly_job_error(outcome)
+                "已清理孤立镜像层" if outcome.ok else self.proot.friendly_job_error(outcome)
             )
         except Exception as exc:
-            self.show_snack(f"orphan sweep failed: {exc!r}")
+            self.show_snack(f"清理孤立层失败：{exc!r}")
             logger.exception("Could not sweep orphan image layers")
             raise
         finally:
@@ -288,15 +283,14 @@ class DistroActions:
     async def remove_cached_image(self, identifier: str) -> None:
         if state.cache_busy:
             return
-        await self.ad_service.show_interstitial()
         state.cache_busy = True
         try:
             outcome = await asyncio.to_thread(self.proot.remove_cached_image, identifier)
             self.show_snack(
-                f"removed {identifier}" if outcome.ok else self.proot.friendly_job_error(outcome)
+                f"已移除 {identifier}" if outcome.ok else self.proot.friendly_job_error(outcome)
             )
         except Exception as exc:
-            self.show_snack(f"image remove failed: {exc!r}")
+            self.show_snack(f"移除镜像失败：{exc!r}")
             logger.exception("Could not remove cached image %s", identifier)
             raise
         finally:

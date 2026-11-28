@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.constants import AD_SLOT_INSTALL_LIST
 from services.desk_service.guest_notifications import NotifyStreamParser
 from services.session_service.argv import _harden_session
 
@@ -77,8 +76,8 @@ def test_share_opens_without_a_tunnel():
     src = (ROOT / "src" / "controller_actions" / "display_session.py").read_text(encoding="utf-8")
     share_fn = src.split("async def share_display")[1].split("async def ")[0]
     assert "no public URL yet. Turn on the tunnel" not in share_fn
-    assert "Turn on the public tunnel to get a shareable link." in share_fn
-    assert "Local" in share_fn and "LAN" in share_fn and "share_uri" in share_fn
+    assert "开启公网隧道后可生成用于外部系统分享的公开链接。" in share_fn
+    assert "本机" in share_fn and "局域网" in share_fn and "share_uri" in share_fn
 
 
 def test_sandbox_flag_is_per_preset_with_sensible_defaults():
@@ -114,18 +113,13 @@ def test_sandbox_flag_is_per_preset_with_sensible_defaults():
     assert "def preset_row(" in parts and "sandbox_checked" in parts
 
 
-def test_ads_between_display_sections_and_after_the_home_distro_list():
+def test_no_ads_in_display_and_home():
     view = (ROOT / "src" / "screens" / "display_view.py").read_text(encoding="utf-8")
-    distros = view.index('_section("Distros"')
-    banner = view.index("pooled_banner_ad(AD_SLOT_DISPLAY, page)")
-    presets = view.index('_section("Presets"')
-    assert distros < banner < presets
-    assert 'insert_periodic(preset_rows, "display-presets"' in view
+    assert "pooled_banner_ad" not in view
+    assert "insert_periodic" not in view
     home = (ROOT / "src" / "screens" / "distro" / "__init__.py").read_text(encoding="utf-8")
-    tiles = home.index("_POPULAR_DISTROS]")
-    home_banner = home.index("pooled_banner_ad(AD_SLOT_INSTALL_LIST, page)")
-    assert tiles < home_banner
-    assert AD_SLOT_INSTALL_LIST == "install-list-1"
+    assert "pooled_banner_ad" not in home
+    assert "insert_periodic" not in home
 
 
 def test_terminal_theme_defaults_follow_the_app_mode():
@@ -178,13 +172,13 @@ def test_reporting_a_problem_copies_the_log_then_opens_github():
     """Every log surface offers Copy + Report: copy, open GitHub Issues, paste."""
     dialogs = (ROOT / "src" / "screens" / "settings" / "dialogs.py").read_text(encoding="utf-8")
     assert "GITHUB_ISSUES_URL" in dialogs
-    assert "Report on GitHub" in dialogs
+    assert "到 GitHub 反馈" in dialogs
     logs = (ROOT / "src" / "controller_actions" / "display_logs.py").read_text(encoding="utf-8")
-    assert "Copy log" in logs and "Report on GitHub" in logs
+    assert "复制日志" in logs and "到 GitHub 反馈" in logs
     diag = (ROOT / "src" / "screens" / "help" / "diagnostics.py").read_text(encoding="utf-8")
     assert "def report_problem" in diag and "GITHUB_ISSUES_URL" in diag
     help_src = (ROOT / "src" / "screens" / "help" / "__init__.py").read_text(encoding="utf-8")
-    assert "Report a problem on GitHub" in help_src
+    assert "到 GitHub 反馈问题" in help_src
 
 
 def test_xvnc_tmp_dir_exists_under_both_android_spellings():
@@ -236,11 +230,11 @@ def test_file_preview_runs_in_the_files_own_folder():
     assert "command_capture" in run_src  # in-place runner streams the PTY output
     assert "for _ in range(80)" in src  # readiness wait, not a blind sleep
     assert "await _a.sleep(1.5)" not in src
-    assert "Working dir:" in run_src
+    assert "工作目录：" in run_src
     assert "run_on_top=True" in run_src  # the keyboard never hides Run
     # The editable command lives in the Run dialog only: the preview shows the
     # three buttons and the file itself (owner ruling 2026-11-17).
-    assert "Run command" not in src
+    assert "运行命令" not in src
     assert "binary_preview_card(" in src
 
 
@@ -300,7 +294,7 @@ def test_display_log_report_copies_before_opening_issues():
 
 
 KEYBOARD_SENTENCE = (
-    "The keyboard opens through the noVNC panel; fullscreen hides the status and navigation bars"
+    "软键盘通过 noVNC 面板呼出；全屏模式下自动隐藏系统状态栏与导航栏"
 )
 
 

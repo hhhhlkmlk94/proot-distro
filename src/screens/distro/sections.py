@@ -14,7 +14,7 @@ def build_search_results(st, consent_install) -> list[ft.Control]:
     if st.search_results:
         for r in st.search_results:
             r_name = r.get("name", "")
-            r_desc = r.get("description", "") or "No description"
+            r_desc = r.get("description", "") or "暂无简介"
             controls.append(
                 card(
                     ft.Row(
@@ -35,7 +35,7 @@ def build_search_results(st, consent_install) -> list[ft.Control]:
                                 expand=True,
                             ),
                             ft.FilledButton(
-                                "Install",
+                                "安装",
                                 on_click=lambda _e, target=r_name: consent_install(target),
                                 height=tokens.CONTROL_COMPACT,
                                 style=ft.ButtonStyle(

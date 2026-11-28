@@ -1,9 +1,4 @@
-"""Diagnostics text and the share/copy/report actions for the Help sheet.
-
-Split out of the Help package's __init__ (file-size rule). The report path is
-the important one: reproduce the problem, copy the diagnostics, open GitHub
-Issues and paste (device feedback 2026-11-17: "how do I report this?").
-"""
+"""Diagnostics text and the share/copy/report actions for the Help sheet."""
 
 from __future__ import annotations
 
@@ -30,14 +25,14 @@ def copy_diagnostics(page, methods=None) -> None:
         return
     page.run_task(clipboard.set, diagnostics_text())
     if methods is not None:
-        methods.show_snack("diagnostics copied to clipboard")
+        methods.show_snack("已将诊断信息复制到剪贴板")
 
 
 def share_diagnostics(page) -> None:
     share = getattr(page, "share", None)
     if share is None:
         return
-    page.run_task(share.share_text, diagnostics_text(), title=f"{APP_NAME} diagnostics")
+    page.run_task(share.share_text, diagnostics_text(), title=f"{APP_NAME} 诊断信息")
 
 
 def report_problem(page, methods=None) -> None:
@@ -49,4 +44,4 @@ def report_problem(page, methods=None) -> None:
         page.run_task(clipboard.set, diagnostics_text())
     page.run_task(shared_services.launch_url, GITHUB_ISSUES_URL, page)
     if methods is not None:
-        methods.show_snack("diagnostics copied. Paste them into the new GitHub issue")
+        methods.show_snack("诊断信息已复制，可在新建 GitHub Issue 时粘贴")

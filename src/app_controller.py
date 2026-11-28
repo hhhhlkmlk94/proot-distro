@@ -34,7 +34,7 @@ from core.constants import (
     UPDATE_CHECK_INTERVAL_SEC,
 )
 from core.state import state
-from services import ad_service, desk_service, proot_service, session_manager
+from services import desk_service, proot_service, session_manager
 from state.controller_ctx import ControllerMethods, ControllerMethodsCtx
 
 logger = logging.getLogger(__name__)
@@ -70,7 +70,6 @@ class AppController(
         # Guest D-Bus notifications (Electron, browsers, GTK apps) surface as
         # native Android notifications through this callback.
         self.desk_manager.on_guest_notification = self._on_guest_notification
-        self.ad_service = ad_service.AdService(page)
         # android_default_icon: our app-icon silhouette (bundled via
         # tool.flet.android.res_dir), not the plugin's default Flet logo.
         self.notifications = ft_notifications.Notifications(android_default_icon=NOTIFICATION_ICON)
@@ -121,7 +120,7 @@ class AppController(
 
     async def init(self) -> None:
         state.app_ready = False
-        state.startup_stage = "Starting…"
+        state.startup_stage = "正在启动…"
         # Warm reopen (the FGS kept the process alive): never land in
         # chrome-less fullscreen — the toolbar is hidden there, so a stale
         # flag would leave no on-screen exit.
@@ -149,14 +148,6 @@ class AppController(
             _entry.wired = False
         # Display sessions keep their WebView too — it belongs to the old page.
         self.desk_manager.release_page_bindings()
-
-        # Stale pooled-banner controls carry the PREVIOUS session's control
-        # ids; patching them into the fresh Dart tree makes the client drop
-        # patches ("unknown control … client is out of sync"). Rebuild the pool
-        # for this session.
-        from components.banner_ad import clear_banner_pool
-
-        clear_banner_pool()
 
         self._mount_services()
 
@@ -195,7 +186,6 @@ class AppController(
             cycle_theme_mode=self.cycle_theme_mode,
             check_probe=self.check_probe,
             show_snack=self.show_snack,
-            show_privacy_options=self.show_privacy_options,
             rename_container=self.rename_container,
             backup_container=self.backup_container,
             restore_container=self.restore_container,
@@ -250,23 +240,13 @@ class AppController(
             state.app_ready = True
             self.page.run_task(self.refresh_containers)
         else:
-            state.startup_stage = "Loading containers…"
+            state.startup_stage = "正在加载容器…"
             await self.refresh_containers()
             # Startup complete: dismiss splash into fully-loaded UI.
             state.app_ready = True
 
         # The update check runs in the background and only flips state.
         self.page.run_task(self._check_for_updates)
-
-        # UMP consent then preload the first interstitial (Sherlock pattern:
-        # gather_consent defaults to allow on UMP failure; banners gate on
-        # state.can_request_ads).
-        async def _consent_and_preload() -> None:
-            await self.ad_service.gather_consent()
-            state.can_request_ads = self.ad_service.can_request_ads
-            await self.ad_service.preload_interstitial()
-
-        self.page.run_task(_consent_and_preload)
 
         # Request notification permission at startup (Android 13+ requires a
         # runtime prompt for POST_NOTIFICATIONS). If the user denies, we

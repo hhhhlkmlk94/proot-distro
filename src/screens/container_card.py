@@ -18,7 +18,7 @@ def build_container_card(row: dict, page: ft.Page, methods, is_narrow: bool) -> 
     # displays need nothing in the guest, so the card always opens one; the
     # launcher sheet leads with the GUI-application path and only a desktop
     # session touches the probed desktop facts.
-    display_label = "Open display"
+    display_label = "打开显示"
 
     details_col = ft.Column(
         controls=[
@@ -39,7 +39,7 @@ def build_container_card(row: dict, page: ft.Page, methods, is_narrow: bool) -> 
     )
 
     btn_shell = ft.FilledButton(
-        "Open shell",
+        "打开终端",
         on_click=lambda _e: page.run_task(methods.open_session, cname),
         height=tokens.CONTROL_SM,
         style=ft.ButtonStyle(
@@ -58,7 +58,7 @@ def build_container_card(row: dict, page: ft.Page, methods, is_narrow: bool) -> 
     menu_btn = ft.PopupMenuButton(
         icon=ft.Icons.MORE_VERT,
         icon_size=tokens.ICON_MD,
-        tooltip="More actions",
+        tooltip="更多操作",
         items=container_menu_items(page, methods, cname),
     )
 

@@ -21,13 +21,13 @@ def theme_button(on_cycle: Callable[[], None]) -> ft.Control:
         "dark": ft.Icons.DARK_MODE_ROUNDED,
     }.get(state.theme_mode, ft.Icons.BRIGHTNESS_AUTO_ROUNDED)
     tooltip = {
-        "light": "Light Theme",
-        "dark": "Dark Theme",
-    }.get(state.theme_mode, "System Theme")
+        "light": "浅色主题",
+        "dark": "深色主题",
+    }.get(state.theme_mode, "跟随系统")
     return ft.IconButton(
         icon=icon,
         icon_size=tokens.ICON_SM,
-        tooltip=f"{tooltip} · tap to switch",
+        tooltip=f"{tooltip} · 点击切换",
         on_click=lambda _e: on_cycle(),
     )
 
@@ -38,14 +38,14 @@ def version_chip(page: ft.Page | None) -> ft.Control:
 
     if core_state.update_available:
         data = core_state.update_data or {}
-        label = data.get("version", "Update") if data.get("type") != "announcement" else "News"
+        label = data.get("version", "新版本") if data.get("type") != "announcement" else "公告"
         return ft.Container(
             content=ft.Row(
                 controls=[
                     ft.Text(
-                        f"Update: {label} Available!"
+                        f"发现更新：{label}"
                         if data.get("type") != "announcement"
-                        else "News",
+                        else "公告",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.BOLD,
                         color=theme.primary(),
@@ -71,7 +71,7 @@ def version_chip(page: ft.Page | None) -> ft.Control:
             bgcolor=ft.Colors.with_opacity(tokens.OPACITY_CHIP, theme.primary()),
             border=ft.Border.all(tokens.BORDER_WIDTH_EMPHASIS, theme.primary()),
             ink=True,
-            tooltip="New update available · tap to view",
+            tooltip="有新版本可用 · 点击查看",
             on_click=lambda _e: _open_update_dialog(page),
         )
     return ft.Container(
@@ -91,7 +91,7 @@ def version_chip(page: ft.Page | None) -> ft.Control:
         border_radius=tokens.HEADER_RADIUS,
         bgcolor=ft.Colors.with_opacity(tokens.OPACITY_LIGHT, theme.text_dim()),
         ink=True,
-        tooltip="What's New · version and changelog",
+        tooltip="版本信息与更新日志",
         on_click=lambda _e: _open_update_dialog(page),
     )
 
@@ -135,7 +135,7 @@ def AppHeader(
                 ft.IconButton(
                     icon=ft.Icons.HELP_OUTLINE_ROUNDED,
                     icon_size=tokens.ICON_MD,
-                    tooltip="Help",
+                    tooltip="帮助与说明",
                     on_click=lambda _e: _open_help_dialog(page),
                 ),
                 theme_button(on_cycle_theme),

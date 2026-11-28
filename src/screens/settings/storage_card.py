@@ -20,8 +20,7 @@ def build_storage_card(
     on_clear_all,
     on_remove_cached,
 ) -> ft.Control:
-    """Honest numbers: what lives in containers, what lives in the OCI cache,
-    the real cached images, and the reclaim actions (OCI, app cache, all)."""
+    """Honest numbers: containers vs OCI cache + reclaim actions."""
     cached_rows: list[ft.Control] = []
     images = [
         img for img in (st.cached_images or []) if str(img.get("identifier", "")) not in ("", "?")
@@ -30,7 +29,7 @@ def build_storage_card(
         cached_rows.append(
             ft.Container(
                 content=ft.Text(
-                    "Cached images",
+                    "已缓存的镜像",
                     size=tokens.FONT_XS,
                     weight=ft.FontWeight.W_600,
                     color=theme.text_dim(),
@@ -41,8 +40,7 @@ def build_storage_card(
     for img in images:
         ident = str(img.get("identifier", ""))
         arch = str(img.get("arch", ""))
-        # A missing byte count is honest; "0 B" is not.
-        size = _fmt_size(img["size_bytes"]) if img.get("size_bytes") else "size unavailable"
+        size = _fmt_size(img["size_bytes"]) if img.get("size_bytes") else "大小未知"
         cached_rows.append(
             ft.Container(
                 content=ft.Row(
@@ -58,7 +56,7 @@ def build_storage_card(
                         ft.IconButton(
                             icon=ft.Icons.DELETE_OUTLINE_ROUNDED,
                             icon_size=tokens.ICON_SM,
-                            tooltip=f"Remove cached {ident}",
+                            tooltip=f"移除缓存镜像 {ident}",
                             on_click=lambda _e, i=ident: on_remove_cached(i),
                         ),
                     ],
@@ -72,9 +70,9 @@ def build_storage_card(
         [
             _setting_row(
                 ft.Icons.STORAGE_ROUNDED,
-                "Storage in use",
-                f"containers {_fmt_size(st.storage_containers_bytes)} · "
-                f"OCI cache {_fmt_size(st.storage_cache_bytes)}",
+                "已用存储空间",
+                f"容器 {_fmt_size(st.storage_containers_bytes)} · "
+                f"OCI 缓存 {_fmt_size(st.storage_cache_bytes)}",
                 value=_fmt_size(st.storage_bytes),
                 on_tap=on_layout,
                 stacked=narrow,
@@ -84,33 +82,33 @@ def build_storage_card(
             ft.Divider(height=tokens.HAIRLINE, color=theme.glass_border()),
             _setting_row(
                 ft.Icons.CLEANING_SERVICES_ROUNDED,
-                "Sweep orphan layers",
-                "Layers no container references (interrupted pulls, untagged blobs)",
-                ft.TextButton("Sweep", on_click=lambda _e: on_sweep()),
+                "清理孤立镜像层",
+                "清理未被任何容器引用的残留层（如中断的拉取、未标记数据块）",
+                ft.TextButton("清理", on_click=lambda _e: on_sweep()),
                 stacked=narrow,
             ),
             ft.Divider(height=tokens.HAIRLINE, color=theme.glass_border()),
             _setting_row(
                 ft.Icons.BUILD_ROUNDED,
-                "Clear build cache",
-                "Dockerfile layer cache and the blobs only it pins",
-                ft.TextButton("Clear", on_click=lambda _e: on_build_cache()),
+                "清除构建缓存",
+                "清除 Dockerfile 构建缓存及其独占的数据层",
+                ft.TextButton("清除", on_click=lambda _e: on_build_cache()),
                 stacked=narrow,
             ),
             ft.Divider(height=tokens.HAIRLINE, color=theme.glass_border()),
             _setting_row(
                 ft.Icons.CLEANING_SERVICES_ROUNDED,
-                "Clear app cache",
-                "Probe results and temp files. Rebuilt on the next use",
-                ft.TextButton("Clear", on_click=lambda _e: on_clear_app()),
+                "清除应用缓存",
+                "清除环境探测缓存和临时文件，下次使用时将自动重建",
+                ft.TextButton("清除", on_click=lambda _e: on_clear_app()),
                 stacked=narrow,
             ),
             ft.Divider(height=tokens.HAIRLINE, color=theme.glass_border()),
             _setting_row(
                 ft.Icons.DELETE_SWEEP_ROUNDED,
-                "Clear all cache",
-                "Cached layers and manifests. Installed containers are not touched",
-                ft.TextButton("Clear all", on_click=lambda _e: on_clear_all()),
+                "清除全部缓存",
+                "清除所有已缓存的镜像层和清单，不影响已安装的容器",
+                ft.TextButton("全部清除", on_click=lambda _e: on_clear_all()),
                 stacked=narrow,
             ),
         ]

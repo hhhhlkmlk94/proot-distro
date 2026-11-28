@@ -58,12 +58,12 @@ def open_file_run_dialog(page: ft.Page, container: str, folder: str, command: st
                     _on_start,
                 )
             except Exception as exc:
-                _append(f"run failed: {exc}")
+                _append(f"运行失败：{exc}")
                 result = None
             holder["session"] = None
             ctrl.set_running(False)
             if result is not None:
-                ctrl.append_output(f"[exit {result.get('returncode')}]")
+                ctrl.append_output(f"[退出码 {result.get('returncode')}]")
 
         page.run_task(_job)
 
@@ -75,24 +75,24 @@ def open_file_run_dialog(page: ft.Page, container: str, folder: str, command: st
     cell, ctrl = build_command_cell(
         page,
         source=command,
-        hint="command to run in this folder",
+        hint="在此目录中运行的命令",
         on_run=_run,
         on_stop=_stop,
-        label="Run file",
+        label="运行文件",
         run_on_top=True,  # the keyboard must never hide the Run control
     )
     cells["ctrl"] = ctrl
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                f"Run in {container}",
+                f"在 {container} 中运行",
                 size=tokens.FONT_LG,
                 weight=ft.FontWeight.BOLD,
             ),
             content=ft.Column(
                 controls=[
                     ft.Text(
-                        f"Working dir: {folder}",
+                        f"工作目录：{folder}",
                         size=tokens.FONT_XS,
                         color=theme.text_dim(),
                     ),
@@ -102,6 +102,6 @@ def open_file_run_dialog(page: ft.Page, container: str, folder: str, command: st
                 tight=True,
                 width=tokens.DIALOG_WIDTH_LG,
             ),
-            actions=[ft.TextButton("Close", on_click=lambda _e: page.pop_dialog())],
+            actions=[ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog())],
         )
     )

@@ -8,15 +8,14 @@ from core import theme, tokens
 from screens.settings_components import _settings_card
 
 _THEME_CHOICES = (
-    ("light", "Light", ft.Icons.LIGHT_MODE_ROUNDED),
-    ("dark", "Dark", ft.Icons.DARK_MODE_ROUNDED),
-    ("system", "System", ft.Icons.BRIGHTNESS_AUTO_ROUNDED),
+    ("light", "浅色", ft.Icons.LIGHT_MODE_ROUNDED),
+    ("dark", "深色", ft.Icons.DARK_MODE_ROUNDED),
+    ("system", "跟随系统", ft.Icons.BRIGHTNESS_AUTO_ROUNDED),
 )
 
 
 def _theme_card(mode: str, label: str, icon: ft.IconData, current: str, on_select) -> ft.Container:
-    """Compact icon+label selector — CollabShell's preferences pattern: one row,
-    centered, PRIMARY tint + border when selected, 150ms animate."""
+    """Compact icon+label selector."""
     selected = current == mode
     return ft.Container(
         content=ft.Row(
@@ -60,7 +59,7 @@ def build_appearance_card(current_mode: str, on_select) -> ft.Control:
             ft.Container(
                 content=ft.Column(
                     controls=[
-                        ft.Text("Theme", size=tokens.FONT_MD, weight=ft.FontWeight.W_500),
+                        ft.Text("主题模式", size=tokens.FONT_MD, weight=ft.FontWeight.W_500),
                         ft.Row(
                             controls=[
                                 _theme_card(mode, label, icon, current_mode, on_select)

@@ -5,16 +5,12 @@ from __future__ import annotations
 import flet as ft
 
 from components import card, section_header
-from components.banner_ad import pooled_banner_ad
 from core import theme, tokens
-from core.constants import AD_EVERY_ROWS
 
 
 def build_container_picker(installed, containers_state, default_path, page, on_open) -> ft.Control:
     picker_rows = []
-    banner_count = 0
-    total = len(installed)
-    for idx, c in enumerate(installed, start=1):
+    for c in installed:
         row_meta = next((r for r in (containers_state or []) if r.get("name") == c), {})
 
         def _open(_e, name=c) -> None:
@@ -63,14 +59,9 @@ def build_container_picker(installed, containers_state, default_path, page, on_o
                 padding=tokens.SPACE_SM,
             )
         )
-        # Banner rule (owner): always immediately after the LAST container
-        # card; when there are more than 5 containers, also after every 5th.
-        if idx == total or (total > AD_EVERY_ROWS and idx % AD_EVERY_ROWS == 0):
-            banner_count += 1
-            picker_rows.append(pooled_banner_ad(f"files-picker-{banner_count}", page))
     return ft.Column(
         controls=[
-            section_header("Browse a container"),
+            section_header("浏览容器文件"),
             ft.ListView(
                 controls=picker_rows,
                 spacing=tokens.SPACE_SM,

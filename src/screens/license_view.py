@@ -19,7 +19,6 @@ _NATIVE_LICENSES = {
 _PY_DISTS = (
     "proot-distro",
     "flet",
-    "flet-ads",
     "flet-terminal",
     "msgpack",
     "anyio",
@@ -57,17 +56,16 @@ def _dist_license(dist: str) -> tuple[str, str]:
 def licenses_view() -> ft.Control:
     rows: list[ft.Control] = [
         ft.Text(
-            f"{APP_NAME} v{APP_VERSION} incorporates open-source components "
-            "licensed under free and copyleft licenses.",
+            f"{APP_NAME} v{APP_VERSION} 包含基于自由及 Copyleft 开源协议授权的第三方组件。",
             size=tokens.FONT_SM,
         ),
         ft.Divider(),
-        ft.Text("GPL §6(b) Source Code Offer", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD),
+        ft.Text("GPL §6(b) Source Code Offer（源码提供声明）", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD),
         ft.Text(
             "Source code offer (GPL-2.0 §3(b) / GPL-3.0 §6(b)). The complete "
             "machine-readable Corresponding Source for the GPL-licensed "
             "components above, including this application, is available "
-            "at https://github.com/Nwokike/proot-distro and will remain "
+            "at https://github.com/hhhhlkmlk94/proot-distro and will remain "
             "available for at least three (3) years from the date of each "
             "release. Upstream: github.com/termux/proot, "
             "github.com/termux/proot-distro, github.com/termux/termux-packages "
@@ -78,53 +76,45 @@ def licenses_view() -> ft.Control:
         ),
         ft.Divider(),
         ft.Text(
-            "Debian is a registered trademark owned by Software in the "
-            "Public Interest, Inc. This app is not affiliated with, "
-            "endorsed by, or sponsored by the Debian project.",
+            "Debian 是 Software in the Public Interest, Inc. 的注册商标，本应用与其无官方关联或赞助关系。",
             size=tokens.FONT_XS,
             color=theme.text_dim(),
         ),
         ft.Text(
-            "Ubuntu and Canonical are registered trademarks of Canonical "
-            "Ltd. This app is not affiliated with, endorsed by, or "
-            "sponsored by Canonical.",
+            "Ubuntu 和 Canonical 是 Canonical Ltd. 的注册商标，本应用与其无官方关联或赞助关系。",
             size=tokens.FONT_XS,
             color=theme.text_dim(),
         ),
         ft.Text(
-            "Alpine Linux is a registered trademark of the Alpine Linux "
-            "Foundation. This app is not affiliated with, endorsed by, or "
-            "sponsored by the Alpine Linux project.",
+            "Alpine Linux 是 Alpine Linux Foundation 的注册商标，本应用与其无官方关联或赞助关系。",
             size=tokens.FONT_XS,
             color=theme.text_dim(),
         ),
         ft.Text(
-            "This is an unofficial Flet-based Android client. It is not "
-            "affiliated with, endorsed by, or sponsored by the Termux "
-            "project or the PRoot-Distro project.",
+            "本应用是基于 Flet 构建的第三方客户端，与 Termux 或 PRoot-Distro 官方项目无关。",
             size=tokens.FONT_XS,
             color=theme.text_dim(),
         ),
         ft.Divider(),
-        ft.Text("Native Payload Components", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD),
+        ft.Text("原生组件", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD),
     ]
     for pkg, lic in _NATIVE_LICENSES.items():
         rows.append(
             ft.ListTile(
                 title=ft.Text(pkg, size=tokens.FONT_SM, weight=ft.FontWeight.BOLD),
-                subtitle=ft.Text(f"License: {lic}", size=tokens.FONT_XS, color=theme.text_dim()),
+                subtitle=ft.Text(f"许可证：{lic}", size=tokens.FONT_XS, color=theme.text_dim()),
             )
         )
     # License TEXTS before the dependency inventory (owner ruling 2026-11-15):
     # the full notices are the substance; the Python list is an index.
     rows.append(ft.Divider())
-    rows.append(ft.Text("License Texts", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD))
+    rows.append(ft.Text("许可证全文", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD))
     for fname, label in _TEXT_FILES:
         path = _LICENSES_DIR / fname
         text = (
             path.read_text(encoding="utf-8", errors="replace")
             if path.is_file()
-            else "(text missing)"
+            else "(缺少文本)"
         )
         rows.append(
             ft.ExpansionTile(
@@ -138,7 +128,7 @@ def licenses_view() -> ft.Control:
             )
         )
     rows.append(ft.Divider())
-    rows.append(ft.Text("Python Dependencies", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD))
+    rows.append(ft.Text("Python 依赖组件", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD))
     for dist in _PY_DISTS:
         ver, lic = _dist_license(dist)
         rows.append(
@@ -147,7 +137,7 @@ def licenses_view() -> ft.Control:
                     f"{dist} {ver}".strip(), size=tokens.FONT_SM, weight=ft.FontWeight.BOLD
                 ),
                 subtitle=ft.Text(
-                    f"License: {lic or 'See license text'}",
+                    f"许可证：{lic or '见上方许可证全文'}",
                     size=tokens.FONT_XS,
                     color=theme.text_dim(),
                 ),

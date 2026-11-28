@@ -11,20 +11,12 @@ APP_NAME = "Proot Distro X11"
 APP_VERSION = "1.2.1"
 APP_BUILD_NUMBER = 5
 
-REPO_OWNER = "Nwokike"
+REPO_OWNER = "hhhhlkmlk94"
 REPO_NAME = "proot-distro"
 GITHUB_RELEASES_URL = f"https://github.com/{REPO_OWNER}/{REPO_NAME}/releases/latest"
-UPDATE_CONFIG_URL = f"https://raw.githubusercontent.com/{REPO_OWNER}/{REPO_NAME}/main/version.json"
-PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=ng.kiri.prootdistro"
+UPDATE_CONFIG_URL = f"https://raw.githubusercontent.com/{REPO_OWNER}/{REPO_NAME}/zh-cn/version.json"
 GITHUB_REPO_URL = f"https://github.com/{REPO_OWNER}/{REPO_NAME}"
 GITHUB_ISSUES_URL = f"{GITHUB_REPO_URL}/issues"
-PRIVACY_POLICY_URL = "https://kiri.ng/privacy"
-TERMS_OF_SERVICE_URL = "https://kiri.ng/terms"
-# The owner's About rows are identical in every Kiri app (DDGS/ktv-player):
-# Play devices rate on the store, desktop rates on GitHub.
-CONTACT_EMAIL = "hello@kiri.ng"
-KIRI_APPS_PLAY_URL = "https://play.google.com/store/apps/dev?id=5797833969564243342"
-KIRI_APPS_URL = "https://kiri.ng/projects"
 
 STORAGE_ONBOARDING_DONE = "proot_onboarding_done"
 
@@ -44,24 +36,9 @@ NOTIFICATION_ID_FGS = 1
 NOTIFICATION_ID_GUEST_BASE = 3000  # guest-app notification ids cycle above this
 NOTIFICATION_ACTION_EXIT = "exit"
 NOTIFICATION_CHANNEL_SESSIONS = "sessions"
-NOTIFICATION_CHANNEL_SESSIONS_NAME = "Sessions"
+NOTIFICATION_CHANNEL_SESSIONS_NAME = "会话保持"
 NOTIFICATION_CHANNEL_GUEST = "guest-apps"
-NOTIFICATION_CHANNEL_GUEST_NAME = "Guest apps"
-
-# ── Banner ad slots (one name per surface; tests assert these) ──────────────
-AD_SLOT_NO_CONTAINERS = "no-containers"
-AD_SLOT_SEARCH_EMPTY = "search-empty"
-AD_SLOT_CONTAINERS = "containers-1"
-AD_SLOT_INSTALL_LIST = "install-list-1"
-AD_SLOT_FILES = "files-1"
-AD_SLOT_FILES_EMPTY = "files-empty"
-AD_SLOT_TERMINAL = "terminal-1"
-AD_SLOT_DISPLAY = "display-1"
-AD_SLOT_BUILD = "build-1"
-AD_SLOT_SETTINGS_1 = "settings-1"
-AD_SLOT_SETTINGS_2 = "settings-2"
-AD_SLOT_SETTINGS_3 = "settings-3"
-AD_EVERY_ROWS = 5  # banner cadence in long lists (owner rule)
+NOTIFICATION_CHANNEL_GUEST_NAME = "访客应用通知"
 
 # ── Guest paths ────────────────────────────────────────────────────────────
 GUEST_HOME = "/root"
@@ -78,12 +55,12 @@ COMPRESS_EXT = {
 ARCHIVE_SUFFIXES = (".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst", ".tar")
 
 APP_PRESETS = (
-    ("Terminal", "xterm"),
-    ("Files", "thunar"),
-    ("Browser", "firefox"),
-    ("Text editor", "mousepad"),
-    ("Image editor", "gimp"),
-    ("Office", "libreoffice"),
+    ("终端", "xterm"),
+    ("文件管理", "thunar"),
+    ("浏览器", "firefox"),
+    ("文本编辑器", "mousepad"),
+    ("图像编辑", "gimp"),
+    ("办公套件", "libreoffice"),
     ("VS Code", "code"),
 )
 SEARCH_LIMIT_DEFAULT = 25

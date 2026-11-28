@@ -34,7 +34,7 @@ def show_install_progress_modal(page: ft.Page, target: str) -> None:
     )
 
     stage_text = ft.Text(
-        state.install_stage or "Preparing download…",
+        state.install_stage or "正在准备下载…",
         size=tokens.FONT_SM,
         weight=ft.FontWeight.W_500,
         color=theme.text(),
@@ -81,7 +81,7 @@ def show_install_progress_modal(page: ft.Page, target: str) -> None:
         title=ft.Row(
             controls=[
                 ft.Icon(ft.Icons.DOWNLOAD_ROUNDED, color=theme.primary(), size=tokens.ICON_MD),
-                ft.Text(f"Installing {target}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+                ft.Text(f"正在安装 {target}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             ],
             spacing=tokens.SPACE_SM,
         ),
@@ -93,7 +93,7 @@ def show_install_progress_modal(page: ft.Page, target: str) -> None:
         ),
         actions=[
             ft.TextButton(
-                "Run in Background",
+                "后台运行",
                 icon=ft.Icons.VISIBILITY_OFF_ROUNDED,
                 on_click=_minimize,
             )
@@ -129,14 +129,14 @@ def build_active_install_banner(page: ft.Page) -> ft.Control | None:
                 controls=[
                     ft.Icon(ft.Icons.CHECK_CIRCLE_ROUNDED, color=theme.ok(), size=tokens.ICON_MD),
                     ft.Text(
-                        f"Installed {state.last_installed}! Container is ready.",
+                        f"已安装 {state.last_installed}，容器已就绪。",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.W_600,
                         color=theme.text(),
                         expand=True,
                     ),
                     ft.FilledButton(
-                        "Open shell",
+                        "打开终端",
                         icon=ft.Icons.TERMINAL_ROUNDED,
                         on_click=_open,
                         height=tokens.CONTROL_SM,
@@ -147,7 +147,7 @@ def build_active_install_banner(page: ft.Page) -> ft.Control | None:
                     ft.IconButton(
                         icon=ft.Icons.CLOSE_ROUNDED,
                         icon_size=tokens.ICON_SM,
-                        tooltip="Dismiss",
+                        tooltip="关闭提示",
                         on_click=_dismiss,
                     ),
                 ],
@@ -179,13 +179,13 @@ def build_active_install_banner(page: ft.Page) -> ft.Control | None:
                     ft.Column(
                         controls=[
                             ft.Text(
-                                f"Installing {state.installing}…",
+                                f"正在安装 {state.installing}…",
                                 size=tokens.FONT_SM,
                                 weight=ft.FontWeight.BOLD,
                                 color=theme.text(),
                             ),
                             ft.Text(
-                                state.install_stage or "Downloading layers…",
+                                state.install_stage or "正在下载镜像层…",
                                 size=tokens.FONT_XS,
                                 color=theme.text_dim(),
                                 max_lines=tokens.MAX_LINES_ONE,
@@ -195,7 +195,7 @@ def build_active_install_banner(page: ft.Page) -> ft.Control | None:
                         expand=True,
                     ),
                     ft.TextButton(
-                        "View Output",
+                        "查看日志",
                         icon=ft.Icons.VISIBILITY_ROUNDED,
                         on_click=_open_modal,
                     ),
@@ -235,7 +235,7 @@ def show_run_dialog(page: ft.Page, container: str, args_text: str) -> None:
         height=tokens.LOG_BOX_HEIGHT,
     )
     stage_text = ft.Text(
-        state.run_status or "starting…",
+        state.run_status or "正在启动…",
         size=tokens.FONT_SM,
         weight=ft.FontWeight.W_500,
         color=theme.text(),
@@ -268,7 +268,7 @@ def show_run_dialog(page: ft.Page, container: str, args_text: str) -> None:
             controls=[
                 ft.Icon(ft.Icons.PLAY_CIRCLE_ROUNDED, color=theme.primary(), size=tokens.ICON_MD),
                 ft.Text(
-                    f"Run in {container}" + (f" · {args_text}" if args_text else ""),
+                    f"在 {container} 中运行" + (f" · {args_text}" if args_text else ""),
                     size=tokens.FONT_LG,
                     weight=ft.FontWeight.BOLD,
                 ),
@@ -281,7 +281,7 @@ def show_run_dialog(page: ft.Page, container: str, args_text: str) -> None:
             tight=True,
             width=tokens.DIALOG_WIDTH,
         ),
-        actions=[ft.TextButton("Close", on_click=lambda _e: page.pop_dialog())],
+        actions=[ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog())],
     )
     page._run_stage_text = stage_text
     page._run_output_column = output_column

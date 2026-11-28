@@ -18,13 +18,12 @@ from core.constants import (
     APP_BUILD_NUMBER,
     APP_VERSION,
     GITHUB_RELEASES_URL,
-    PLAY_STORE_URL,
     UPDATE_CONFIG_URL,
 )
 
 logger = logging.getLogger(__name__)
 
-_ALLOWED_HOSTS = ("github.com", "raw.githubusercontent.com", "play.google.com")
+_ALLOWED_HOSTS = ("github.com", "raw.githubusercontent.com")
 
 
 def is_allowed_launch_url(url: str) -> bool:
@@ -155,5 +154,4 @@ async def check_for_update(
         "release_notes": _safe_text(data.get("release_notes"), 10000),
         "mandatory": data.get("mandatory") is True,
         "github_url": _safe_url(data.get("github_url"), GITHUB_RELEASES_URL),
-        "playstore_url": _safe_url(data.get("playstore_url"), PLAY_STORE_URL),
     }

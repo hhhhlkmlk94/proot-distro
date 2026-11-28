@@ -2,9 +2,8 @@
   "build_number": 5,
   "version": "1.2.1",
   "type": "update",
-  "title": "Proot Distro X11 1.2.1",
-  "release_notes": "• Desktop installation removed: run any command on its own display\n• Microphone is off at start; the toolbar button is the only switch\n• Presets refresh on their own, with a refresh button in the sheet and on the Display tab\n• Each container's sheet shows only its own presets; detected apps get a no-sandbox checkbox\n• Share works without a tunnel: the URL opens a sign-in page for the access code\n• The keyboard opens through the noVNC panel; fullscreen hides the status and navigation bars\n• Guest app notifications are forwarded as Android notifications (best effort)\n• Arch pacman works under proot\n• Ads between Distros and Presets, every five presets, and after the Home install list\n• Terminal default theme follows the app mode: Dracula in dark, Colab Light in light\n• Play device support restored (microphone, touchscreen, leanback not required)",
+  "title": "Proot Distro X11 1.2.1 汉化版",
+  "release_notes": "• 移除桌面环境固定安装：可在独立显示器中直接运行任意命令\n• 麦克风默认关闭，仅通过工具栏按钮按需请求权限并开关\n• 应用预设列表支持自动刷新与手动刷新按钮\n• 各容器独立显示自身预设，并支持为检测到的应用勾选无沙盒（--no-sandbox）\n• 无公网隧道时也可局域网/本机分享，打开后输入访问码即可连接\n• 软键盘通过 noVNC 面板呼出；全屏模式下自动隐藏系统状态栏与导航栏\n• 访客桌面应用通知可尽量转发为 Android 系统通知\n• Arch Linux 下已兼容 PRoot 的 pacman 运行环境\n• 终端默认配色跟随应用明暗主题自动切换\n• 彻底移除应用内广告及个人推广页，完整简体中文界面",
   "mandatory": false,
-  "github_url": "https://github.com/Nwokike/proot-distro/releases/latest",
-  "playstore_url": "https://play.google.com/store/apps/details?id=ng.kiri.prootdistro"
+  "github_url": "https://github.com/hhhhlkmlk94/proot-distro/releases/latest"
 }

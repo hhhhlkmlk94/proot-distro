@@ -28,17 +28,14 @@ class SessionRunMixin:
         try:
             run_args = shlex.split(args_text)
         except ValueError as exc:
-            state.run_status = f"could not parse args: {exc}"
+            state.run_status = f"参数解析失败：{exc}"
             state.run_output = ""
             state.run_busy = None
-            self.show_snack(f"bad args syntax: {exc}")
+            self.show_snack(f"参数语法错误：{exc}")
             return
-        # Visible "starting" state BEFORE the ad, so the action never looks
-        # dead while the interstitial loads.
         state.run_busy = container
-        state.run_status = "starting…"
+        state.run_status = "正在启动…"
         state.run_output = ""
-        await self.ad_service.show_interstitial()
         loop = self.page.loop
 
         def _apply(chunk: str) -> None:
@@ -77,14 +74,14 @@ class SessionRunMixin:
                 options=options,
             )
         except Exception as exc:
-            state.run_status = f"run failed: {_reason(exc)}"
+            state.run_status = f"运行失败：{_reason(exc)}"
             state.run_output = ""
             logger.exception("run failed in %s", container)
             _apply("")
             state.run_busy = None
             raise
-        state.run_status = f"exit {result['returncode']}" + (
-            " (timeout)" if result.get("timed_out") else ""
+        state.run_status = f"退出码 {result['returncode']}" + (
+            "（超时）" if result.get("timed_out") else ""
         )
         state.run_output = result.get("output", "")
         _apply("")

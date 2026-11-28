@@ -10,24 +10,24 @@ from core import tokens
 
 def ask_backup(page: ft.Page, methods, container: str) -> None:
     dest = house_field(
-        label="Archive name",
+        label="归档文件名",
         value=f"{container}-backup.tar.gz",
     )
     compress = ft.Dropdown(
         options=[
             ft.dropdown.Option(c, text=t)
             for c, t in (
-                ("", "from file extension"),
+                ("", "根据文件扩展名自动识别"),
                 ("gzip", "gzip"),
                 ("bzip2", "bzip2"),
                 ("xz", "xz"),
-                ("zstd", "zstd (needs Python 3.14+ libzstd)"),
-                ("none", "none"),
+                ("zstd", "zstd（需 Python 3.14+ libzstd）"),
+                ("none", "不压缩"),
             )
         ],
         value="",
         width=tokens.DIALOG_COPY_WIDTH,
-        tooltip="Force a compression (-c/--compress); default: inferred from the file name",
+        tooltip="指定压缩方式（-c/--compress）；默认按文件名推断",
     )
 
     def _save(_e) -> None:
@@ -38,12 +38,12 @@ def ask_backup(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(f"Backup {container}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text(f"备份容器 {container}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Column(controls=[dest, compress], spacing=tokens.SPACE_XS, tight=True),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Backup",
+                    "备份",
                     on_click=_save,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)
@@ -57,16 +57,16 @@ def ask_backup(page: ft.Page, methods, container: str) -> None:
 def ask_run(page: ft.Page, methods, container: str) -> None:
     """`proot-distro run` — Entrypoint/Cmd plus args, captured on a PTY."""
     args_field = house_field(
-        label="Args after -- (appended to Entrypoint, replace Cmd)",
-        hint="e.g. -c 'echo hi'  (empty = image default)",
+        label="运行参数（-- 之后，追加到 Entrypoint 并替换 Cmd）",
+        hint="例如 -c 'echo hi'（留空则使用镜像默认命令）",
         multiline=True,
         autofocus=True,
     )
 
-    user_field = house_field(label="User (empty = image default)")
-    workdir_field = house_field(label="Working directory (empty = image default)")
+    user_field = house_field(label="用户（留空则使用镜像默认）")
+    workdir_field = house_field(label="工作目录（留空则使用镜像默认）")
     env_field = house_field(
-        label="Environment (one KEY=VALUE per line)",
+        label="环境变量（每行一个 KEY=VALUE）",
         multiline=True,
         min_lines=2,
     )
@@ -88,12 +88,12 @@ def ask_run(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(f"Run in {container}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text(f"在 {container} 中运行", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Column(
                 controls=[
                     args_field,
                     ft.ExpansionTile(
-                        title=ft.Text("Advanced run options", size=tokens.FONT_SM),
+                        title=ft.Text("高级运行选项", size=tokens.FONT_SM),
                         expanded=False,
                         controls=[user_field, workdir_field, env_field],
                     ),
@@ -103,9 +103,9 @@ def ask_run(page: ft.Page, methods, container: str) -> None:
                 scroll=ft.ScrollMode.AUTO,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Run",
+                    "运行",
                     on_click=_save,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)

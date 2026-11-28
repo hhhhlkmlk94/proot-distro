@@ -28,7 +28,7 @@ def build_developer_card(
         content=ft.Column(
             controls=[
                 ft.Text(
-                    "\n".join(lines) if lines else "No activity recorded yet.",
+                    "\n".join(lines) if lines else "暂无运行日志记录。",
                     size=tokens.FONT_XXS,
                     font_family=tokens.MONO_FONT,
                     color=theme.ok() if lines else theme.text_dim(),
@@ -36,13 +36,13 @@ def build_developer_card(
                 ),
                 ft.Row(
                     controls=[
-                        ft.TextButton("Copy", icon=ft.Icons.COPY_ROUNDED, on_click=on_copy),
+                        ft.TextButton("复制", icon=ft.Icons.COPY_ROUNDED, on_click=on_copy),
                         *(
                             [
                                 ft.TextButton(
-                                    "Report",
+                                    "反馈",
                                     icon=ft.Icons.BUG_REPORT_ROUNDED,
-                                    tooltip="Copy the log and open GitHub Issues",
+                                    tooltip="复制日志并打开 GitHub Issues",
                                     on_click=on_report,
                                 )
                             ]
@@ -50,10 +50,10 @@ def build_developer_card(
                             else []
                         ),
                         ft.TextButton(
-                            "Clear", icon=ft.Icons.DELETE_SWEEP_ROUNDED, on_click=on_clear
+                            "清空", icon=ft.Icons.DELETE_SWEEP_ROUNDED, on_click=on_clear
                         ),
                         ft.TextButton(
-                            "Full log",
+                            "完整日志",
                             icon=ft.Icons.OPEN_IN_FULL_ROUNDED,
                             on_click=on_full_log,
                         ),
@@ -74,9 +74,9 @@ def build_developer_card(
         [
             _setting_row(
                 ft.Icons.BUILD_ROUNDED,
-                "Build & push",
-                "Dockerfile images: build stages, tags, outputs and registry push",
-                value="stages · tags · push",
+                "构建与推送镜像",
+                "从 Dockerfile 构建镜像阶段、打标签、导出并推送到镜像仓库",
+                value="构建 · 标签 · 推送",
                 on_tap=on_build,
                 stacked=narrow,
             ),
@@ -85,21 +85,19 @@ def build_developer_card(
                 ft.Icons.CHECK_CIRCLE_OUTLINE_ROUNDED
                 if st.probe_passed
                 else ft.Icons.WARNING_ROUNDED,
-                "Environment Probe",
-                st.probe_summary or "Native library directory and proot payload ready",
-                value="passed" if st.probe_passed else "check",
+                "环境检测",
+                st.probe_summary or "原生库目录与 PRoot 运行组件已就绪",
+                value="正常" if st.probe_passed else "需检查",
                 on_tap=on_probe,
                 stacked=narrow,
             ),
             ft.Divider(height=tokens.HAIRLINE, color=theme.glass_border()),
-            # CollabShell's row shape (execution_section.py): icon, title +
-            # italic live summary, one Manage button.
             _setting_row(
                 ft.Icons.TUNE_ROUNDED,
-                "Default environment",
-                "Injected into every new shell and display",
+                "默认环境变量",
+                "自动注入到每个新建终端与显示会话",
                 ft.FilledButton(
-                    "Manage",
+                    "管理",
                     on_click=on_environment,
                     height=tokens.CONTROL_SM,
                 ),
@@ -109,8 +107,8 @@ def build_developer_card(
             ft.Divider(height=tokens.HAIRLINE, color=theme.glass_border()),
             _setting_row(
                 ft.Icons.NEWSPAPER_ROUNDED,
-                "Debugging output",
-                "Last 20 app log lines: sessions, installs, ads, errors",
+                "调试输出",
+                "最近 20 条应用日志：会话、安装与错误记录",
             ),
             ft.Container(
                 content=debug_box,

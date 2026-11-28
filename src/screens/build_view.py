@@ -21,10 +21,8 @@ import re
 import flet as ft
 
 from components import card, pill_dropdown, section_header
-from components.banner_ad import pooled_banner_ad
 from components.ui import house_field
 from core import layout, styles, theme, tokens
-from core.constants import AD_SLOT_BUILD
 from core.state import state
 from screens.settings_components import _setting_row, _settings_card
 from services import proot_service
@@ -52,12 +50,12 @@ def _arch_dropdown(value: str, on_select):
     The choices are queried here, so importing this module never touches
     proot-distro's storage."""
     return pill_dropdown(
-        "Arch (-a)",
+        "架构 (-a)",
         ft.Icons.MEMORY_ROUNDED,
         list(proot_service.arch_choices()),
         value,
         on_select,
-        tooltip="Target CPU architecture (-a/--architecture; default: host)",
+        tooltip="目标 CPU 架构（-a/--architecture；默认：本机架构）",
     )
 
 
@@ -152,56 +150,56 @@ def BuildView() -> ft.Control:
         [
             _setting_row(
                 ft.Icons.FOLDER_OPEN_ROUNDED,
-                "Build context path",
-                "Directory with the Dockerfile; default '.'",
-                _field("path", path_f, set_path, width=tokens.FIELD_PATH_WIDTH),
+                "构建上下文路径",
+                "包含 Dockerfile 的目录，默认 '.'",
+                _field("路径", path_f, set_path, width=tokens.FIELD_PATH_WIDTH),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.DESCRIPTION_ROUNDED,
                 "Dockerfile (-f)",
-                "'-' = stdin; blank = <path>/Dockerfile",
+                "'-' 表示标准输入；留空则使用 <路径>/Dockerfile",
                 _field("-f", dockerfile_f, set_dockerfile, width=tokens.FIELD_PATH_WIDTH),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.LABEL_ROUNDED,
-                "Tags (-t)",
-                "Comma/space separated, repeatable",
-                _field("tags", tags_f, set_tags, width=tokens.FIELD_PATH_WIDTH),
+                "镜像标签 (-t)",
+                "逗号或空格分隔，支持多个标签",
+                _field("标签", tags_f, set_tags, width=tokens.FIELD_PATH_WIDTH),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.ARCHIVE_ROUNDED,
-                "Target stage (--target)",
-                "Multi-stage build stage name",
+                "目标阶段 (--target)",
+                "多阶段构建的目标阶段名",
                 _field("--target", target_f, set_target, width=tokens.FIELD_TARGET_WIDTH),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.MEMORY_ROUNDED,
-                "Architecture (-a)",
-                "Target CPU architecture; default: host",
+                "目标架构 (-a)",
+                "目标 CPU 架构；默认使用本机架构",
                 _arch_dropdown(arch_f, set_arch),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.UPLOAD_FILE_ROUNDED,
-                "Outputs (-o)",
-                "One output FILE per line",
+                "导出路径 (-o)",
+                "每行填写一个输出文件路径",
                 _field("-o", outputs_f, set_outputs, width=tokens.FIELD_PATH_WIDTH),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.INSTALL_DESKTOP_ROUNDED,
-                "Install as (--install-as)",
-                "Also install the built image as a container",
+                "同时安装为容器 (--install-as)",
+                "构建完成后直接安装为本地容器",
                 _field(
                     "--install-as",
                     install_as_f,
@@ -213,16 +211,16 @@ def BuildView() -> ft.Control:
             _divider(),
             _setting_row(
                 ft.Icons.COMPUTER_ROUNDED,
-                "QEMU emulator (--emulator)",
-                "PATH used for foreign-arch RUN steps",
+                "QEMU 模拟器 (--emulator)",
+                "跨架构 RUN 步骤使用的模拟器路径",
                 _field("--emulator", emulator_f, set_emulator, width=tokens.FIELD_EMULATOR_WIDTH),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.SETTINGS_APPLICATIONS_ROUNDED,
-                "Build args (--build-arg)",
-                "K=V, one per line",
+                "构建参数 (--build-arg)",
+                "K=V 格式，每行一条",
                 _field(
                     "--build-arg", buildargs_f, set_buildargs, width=tokens.FIELD_BUILD_ARGS_WIDTH
                 ),
@@ -231,16 +229,16 @@ def BuildView() -> ft.Control:
             _divider(),
             _setting_row(
                 ft.Icons.BOLT_ROUNDED,
-                "No cache (--no-cache)",
-                "Ignore the build cache for this build",
+                "禁用缓存 (--no-cache)",
+                "本次构建不使用已有缓存层",
                 _switch("", no_cache, set_no_cache),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.TUNE_ROUNDED,
-                "Verbose (-v)",
-                "Stream full build logs",
+                "详细日志 (-v)",
+                "实时输出完整构建过程日志",
                 _switch("", verbose, set_verbose),
                 stacked=is_narrow,
             ),
@@ -249,7 +247,7 @@ def BuildView() -> ft.Control:
                 content=ft.Row(
                     controls=[
                         _pill_button(
-                            "Build", ft.Icons.BUILD_ROUNDED, _do_build, disabled=st.build_busy
+                            "开始构建", ft.Icons.BUILD_ROUNDED, _do_build, disabled=st.build_busy
                         )
                     ],
                 ),
@@ -266,7 +264,7 @@ def BuildView() -> ft.Control:
             ft.Column(
                 controls=[
                     ft.Text(
-                        st.build_stage or "building…",
+                        st.build_stage or "正在构建…",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.W_600,
                         color=theme.accent(),
@@ -298,7 +296,7 @@ def BuildView() -> ft.Control:
 
     result_card = None
     if st.build_result:
-        tags_txt = ", ".join(st.build_result.get("tags") or []) or "(derived tag)"
+        tags_txt = ", ".join(st.build_result.get("tags") or []) or "（自动派生标签）"
         result_card = card(
             ft.Column(
                 controls=[
@@ -308,7 +306,7 @@ def BuildView() -> ft.Control:
                                 ft.Icons.CHECK_CIRCLE_ROUNDED, color=theme.ok(), size=tokens.ICON_MD
                             ),
                             ft.Text(
-                                f"Built: {tags_txt}",
+                                f"构建成功：{tags_txt}",
                                 size=tokens.FONT_SM,
                                 weight=ft.FontWeight.W_600,
                                 color=theme.text(),
@@ -334,13 +332,13 @@ def BuildView() -> ft.Control:
                 content=ft.Column(
                     controls=[
                         ft.Text(
-                            "Push a built image to its registry",
+                            "将已构建的镜像推送至镜像仓库",
                             size=tokens.FONT_MD,
                             weight=ft.FontWeight.W_600,
                             color=theme.text(),
                         ),
                         ft.Text(
-                            "Uses PD_DOCKER_AUTH (Settings → Registry Authentication) for private repos.",
+                            "私有仓库请先在「设置 → 镜像仓库认证」配置 PD_DOCKER_AUTH。",
                             size=tokens.FONT_XS,
                             color=theme.text_dim(),
                         ),
@@ -354,24 +352,24 @@ def BuildView() -> ft.Control:
             _divider(),
             _setting_row(
                 ft.Icons.LABEL_ROUNDED,
-                "Image ref to push",
-                "Defaults to the first build tag",
-                _field("ref", push_ref_f, set_push_ref, width=tokens.FIELD_BUILD_ARGS_WIDTH),
+                "目标镜像地址",
+                "留空则默认使用第一个构建标签",
+                _field("镜像地址", push_ref_f, set_push_ref, width=tokens.FIELD_BUILD_ARGS_WIDTH),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.MEMORY_ROUNDED,
-                "Architecture (-a)",
-                "Architecture the manifest was built for",
+                "目标架构 (-a)",
+                "要推送的镜像清单所属架构",
                 _arch_dropdown(push_arch_f, set_push_arch),
                 stacked=is_narrow,
             ),
             _divider(),
             _setting_row(
                 ft.Icons.WARNING_AMBER_ROUNDED,
-                "Allow insecure (--allow-insecure)",
-                "Permit plain-HTTP / untrusted-TLS registries",
+                "允许非安全仓库 (--allow-insecure)",
+                "允许明文 HTTP 或未受信任 TLS 证书的仓库",
                 _switch("", push_insecure, set_push_insecure),
                 stacked=is_narrow,
             ),
@@ -382,7 +380,7 @@ def BuildView() -> ft.Control:
                         ft.Row(
                             controls=[
                                 _pill_button(
-                                    "Push",
+                                    "推送",
                                     ft.Icons.CLOUD_UPLOAD_ROUNDED,
                                     _do_push,
                                     disabled=st.push_busy,
@@ -403,7 +401,7 @@ def BuildView() -> ft.Control:
     )
 
     controls: list[ft.Control] = [
-        section_header("Build image"),
+        section_header("构建镜像"),
         form,
     ]
     if log_card is not None:
@@ -412,8 +410,7 @@ def BuildView() -> ft.Control:
         controls.append(result_card)
     controls.extend(
         [
-            pooled_banner_ad(AD_SLOT_BUILD, page),
-            section_header("Push image"),
+            section_header("推送镜像"),
             push_card,
             ft.Container(height=tokens.NAV_BAR_CLEARANCE),
         ]

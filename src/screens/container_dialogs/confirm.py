@@ -15,15 +15,15 @@ def ask_reset(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(f"Reset {container}?", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text(f"确认重置 {container}？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Text(
-                "Container files are wiped back to the clean base image.",
+                "容器内所有文件将被清空并还原为初始基础镜像状态。",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Reset",
+                    "重置",
                     on_click=_yes,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL),
@@ -37,17 +37,13 @@ def ask_reset(page: ft.Page, methods, container: str) -> None:
 
 def ask_remove(page: ft.Page, methods, container: str) -> None:
     clean_cache_cb = ft.Checkbox(
-        label="Also remove cached download layers",
+        label="同时删除缓存的镜像下载层",
         value=True,
     )
 
     def _yes(_e) -> None:
         page.pop_dialog()
         should_clean = bool(clean_cache_cb.value)
-        # The image this container came from — read BEFORE removal, then drop
-        # its cached manifest/blobs. The old flow ran clear-cache --orphan,
-        # which KEEPS every blob a cached image references, so the checkbox
-        # was inert (device audit 2026-11-14).
         from core.state import state as _state
 
         image_ref = next(
@@ -68,11 +64,11 @@ def ask_remove(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(f"Remove {container}?", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text(f"确认移除 {container}？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Column(
                 controls=[
                     ft.Text(
-                        "Are you sure? This permanently deletes all files in this container.",
+                        "确定要移除吗？此操作将永久删除该容器内的全部文件。",
                         size=tokens.FONT_SM,
                     ),
                     clean_cache_cb,
@@ -81,9 +77,9 @@ def ask_remove(page: ft.Page, methods, container: str) -> None:
                 spacing=tokens.SPACE_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Remove",
+                    "移除",
                     on_click=_yes,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL),
@@ -96,10 +92,7 @@ def ask_remove(page: ft.Page, methods, container: str) -> None:
 
 
 def _confirm_restore(page: ft.Page, methods) -> None:
-    """A restore REPLACES the container's filesystem with the archive's.
-
-    Upstream's restore destroys the target rootfs before extracting, so this
-    is a destructive action that needs an explicit confirmation."""
+    """A restore REPLACES the container's filesystem with the archive's."""
 
     def _choose(_e) -> None:
         page.pop_dialog()
@@ -107,22 +100,21 @@ def _confirm_restore(page: ft.Page, methods) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("Restore a backup?", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text("从备份恢复容器？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Text(
-                "Restoring replaces the container's filesystem with the archive's. "
-                "Everything currently in the container is lost.",
+                "恢复操作将使用归档内容完全覆盖目标容器文件系统，容器内现有数据会全部丢失。",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
-                ft.FilledButton("Choose archive…", on_click=_choose),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
+                ft.FilledButton("选择归档文件…", on_click=_choose),
             ],
         )
     )
 
 
 def ask_rename(page: ft.Page, methods, container: str) -> None:
-    new_name = house_field(label="New name", value=container)
+    new_name = house_field(label="新名称", value=container)
 
     def _save(_e) -> None:
         page.pop_dialog()
@@ -130,12 +122,12 @@ def ask_rename(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(f"Rename {container}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text(f"重命名 {container}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=new_name,
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Rename",
+                    "重命名",
                     on_click=_save,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)

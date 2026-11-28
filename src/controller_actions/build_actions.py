@@ -17,12 +17,10 @@ class BuildActions:
     async def run_build(self, opts: dict) -> None:
         if state.build_busy:
             return
-        # Busy/preparing FIRST: the in-app feedback must not wait for the ad.
         state.build_busy = True
-        state.build_stage = "preparing"
+        state.build_stage = "正在准备…"
         state.build_logs = []
         state.build_result = None
-        await self.ad_service.show_interstitial()
 
         loop = self.page.loop
 
@@ -40,7 +38,7 @@ class BuildActions:
         try:
             outcome = await asyncio.to_thread(self.proot.build_image, on_line=_on_line, **opts)
             state.build_stage = (
-                "build finished" if outcome.ok else self.proot.friendly_job_error(outcome)
+                "构建完成" if outcome.ok else self.proot.friendly_job_error(outcome)
             )
             if outcome.ok:
                 # The tags/layers summary is the last stage lines; keep them visible.
@@ -50,7 +48,7 @@ class BuildActions:
                 }
             self.show_snack(state.build_stage)
         except Exception as exc:
-            state.build_stage = f"build failed: {exc!r}"
+            state.build_stage = f"构建失败：{exc!r}"
             self.show_snack(state.build_stage)
             logger.exception("Build failed")
             raise
@@ -61,9 +59,8 @@ class BuildActions:
     async def push_image(self, image_ref: str, arch: str = "", insecure: bool = False) -> None:
         if state.push_busy:
             return
-        await self.ad_service.show_interstitial()
         state.push_busy = True
-        state.push_status = f"pushing {image_ref}…"
+        state.push_status = f"正在推送 {image_ref}…"
         loop = self.page.loop
 
         def _on_line(line: str) -> None:
@@ -78,11 +75,11 @@ class BuildActions:
                 on_line=_on_line,
             )
             state.push_status = (
-                f"pushed {image_ref}" if outcome.ok else self.proot.friendly_job_error(outcome)
+                f"已推送 {image_ref}" if outcome.ok else self.proot.friendly_job_error(outcome)
             )
             self.show_snack(state.push_status)
         except Exception as exc:
-            state.push_status = f"push failed: {exc!r}"
+            state.push_status = f"推送失败：{exc!r}"
             self.show_snack(state.push_status)
             logger.exception("Push failed for %s", image_ref)
             raise
@@ -90,10 +87,9 @@ class BuildActions:
             state.push_busy = False
 
     async def clear_build_cache(self) -> None:
-        await self.ad_service.show_interstitial()
         outcome = await asyncio.to_thread(self.proot.clear_cache, build_cache=True)
         self.show_snack(
-            "build cache cleared" if outcome.ok else self.proot.friendly_job_error(outcome)
+            "构建缓存已清除" if outcome.ok else self.proot.friendly_job_error(outcome)
         )
         await self.refresh_containers()
 
@@ -104,4 +100,4 @@ class BuildActions:
         try:
             state.storage_detail = await asyncio.to_thread(self.proot.storage_detail)
         except Exception as exc:
-            state.data_note = f"storage detail failed: {exc}"
+            state.data_note = f"获取存储详情失败：{exc}"

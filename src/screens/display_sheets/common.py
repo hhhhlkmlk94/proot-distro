@@ -51,7 +51,7 @@ async def _stream_session_log(page: ft.Page, ctrl, container: str) -> None:
 def _status_line(caps: dict) -> ft.Control:
     """The sheet's status dot — the display runs in the app, so it is always
     ready; the probed facts only matter to a full desktop session."""
-    os_name = (caps.get("os") or {}).get("pretty_name", "") or "unknown distro"
+    os_name = (caps.get("os") or {}).get("pretty_name", "") or "未知发行版"
     return ft.Row(
         controls=[
             ft.Container(
@@ -60,7 +60,7 @@ def _status_line(caps: dict) -> ft.Control:
                 border_radius=50,
                 bgcolor=theme.ok(),
             ),
-            ft.Text(f"X11 display ready · {os_name}", size=tokens.FONT_SM, color=theme.text_dim()),
+            ft.Text(f"X11 显示已就绪 · {os_name}", size=tokens.FONT_SM, color=theme.text_dim()),
         ],
         spacing=tokens.SPACE_XS,
     )

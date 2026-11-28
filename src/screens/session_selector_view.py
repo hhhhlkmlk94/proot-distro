@@ -1,17 +1,11 @@
-"""Container picker and resume list for terminal sessions.
-
-Layout matches the Files picker: section header → cards → banner at the
-bottom → NAV_BAR_CLEARANCE. Same visual rhythm on both tabs.
-"""
+"""Container picker and resume list for terminal sessions."""
 
 from __future__ import annotations
 
 import flet as ft
 
 from components import card, containers_required_empty_state, section_header
-from components.banner_ad import page_tail
 from core import theme, tokens
-from core.constants import AD_SLOT_TERMINAL
 from core.state import state
 from core.styles import status_dot
 from state.controller_ctx import ControllerMethodsCtx
@@ -61,12 +55,12 @@ def SessionSelectorView() -> ft.Control:
                                 ),
                                 status_dot(entry.ready),
                                 ft.Text(
-                                    "live" if entry.ready else (entry.error or "idle"),
+                                    "运行中" if entry.ready else (entry.error or "空闲"),
                                     size=tokens.FONT_SM,
                                     color=theme.text_dim(),
                                 ),
                                 ft.FilledButton(
-                                    "Resume",
+                                    "恢复会话",
                                     on_click=_resume,
                                     height=tokens.CONTROL_MD,
                                     style=ft.ButtonStyle(
@@ -87,11 +81,11 @@ def SessionSelectorView() -> ft.Control:
             ft.Column(
                 controls=[
                     section_header(
-                        "Open shells",
+                        "已打开终端",
                         action=ft.IconButton(
                             icon=ft.Icons.ADD_ROUNDED,
                             icon_size=tokens.ICON_MD,
-                            tooltip="New shell",
+                            tooltip="新建终端",
                             on_click=_add_shell,
                         ),
                     ),
@@ -103,14 +97,10 @@ def SessionSelectorView() -> ft.Control:
 
     containers = [row.get("name", "?") for row in state.containers]
     if not containers and not open_entries:
-        # The one shared no-container empty state (banner included) — the
-        # same component the Files tab uses.
-        return containers_required_empty_state(page, ad_slot="terminal-empty")
+        return containers_required_empty_state(page)
     if containers:
         rows = []
         for name in containers:
-            # Show EVERY installed container (even ones with a live shell) so
-            # the user can open additional shells — matching the Files picker.
             def _open(_e, container=name) -> None:
                 page.run_task(methods.open_session, container)
 
@@ -132,7 +122,7 @@ def SessionSelectorView() -> ft.Control:
                                     expand=True,
                                 ),
                                 ft.FilledButton(
-                                    "Open shell",
+                                    "打开终端",
                                     on_click=_open,
                                     height=tokens.CONTROL_MD,
                                     style=ft.ButtonStyle(
@@ -151,7 +141,7 @@ def SessionSelectorView() -> ft.Control:
             )
         sections.append(
             ft.Column(
-                controls=[section_header("Installed containers"), *rows],
+                controls=[section_header("已安装容器"), *rows],
                 spacing=tokens.SPACE_SM,
             )
         )
@@ -165,8 +155,7 @@ def SessionSelectorView() -> ft.Control:
             )
         )
 
-    # Banner at the very bottom — same position as the Files picker.
-    sections.append(page_tail(AD_SLOT_TERMINAL, page))
+    sections.append(ft.Container(height=tokens.NAV_BAR_CLEARANCE))
     return ft.Column(
         controls=sections,
         spacing=tokens.SPACE_SM,

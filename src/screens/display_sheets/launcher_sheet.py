@@ -44,7 +44,7 @@ from .sheet_parts import (
 
 logger = logging.getLogger(__name__)
 
-GESTURE_HINT = "One finger drags the mouse. Two fingers scroll. Pinch zooms."
+GESTURE_HINT = "单指拖动移动鼠标，双指滑动滚动，双指捏合缩放。"
 
 
 def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> None:
@@ -75,7 +75,7 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
         display takes over once it starts."""
         cmd = ctrl.source().strip()
         if not cmd:
-            methods.show_snack("enter a command for the app display")
+            methods.show_snack("请输入要在独立显示器中运行的命令")
             ctrl.set_running(False)
             return
         opts = _options()
@@ -95,16 +95,16 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
             if state.display_status == "running":
                 page.pop_dialog()
             else:
-                methods.show_snack(state.display_error or "the display did not start")
+                methods.show_snack(state.display_error or "显示未能启动")
 
         page.run_task(_job)
 
     _app_cell = build_command_cell(
         page,
         source="",
-        hint="command to run on its own display (e.g. python3 app.py)",
+        hint="要在此独立显示器中运行的命令（如 python3 app.py）",
         on_run=_start_app_job,
-        label="Start",
+        label="启动",
     )
 
     def _cell_source() -> str:
@@ -179,11 +179,10 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
                     ft.Row(
                         controls=[
                             ft.Checkbox(
-                                label="no sandbox",
+                                label="无沙盒模式",
                                 value=sandbox_checks[cmd],
                                 scale=tokens.SWITCH_SCALE,
-                                tooltip="Add --no-sandbox for this app "
-                                "(Chromium and Electron need it)",
+                                tooltip="为此应用添加 --no-sandbox 参数（Chromium 和 Electron 应用需要）",
                                 on_change=_toggle,
                             )
                         ],
@@ -216,7 +215,7 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
         rows = [_app_row(app) for app in found]
         app_results.controls = rows or [
             ft.Text(
-                "No app entries found in this container. Type a command below.",
+                "此容器中暂未检测到图形应用入口，可在下方直接输入启动命令。",
                 size=tokens.FONT_XS,
                 color=theme.text_dim(),
             )
@@ -267,7 +266,7 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
 
     def _start(app_command: str | None = None, preset: dict | None = None) -> None:
         if not (app_command or "").strip():
-            methods.show_snack("type a command for the app display")
+            methods.show_snack("请输入要在显示中运行的命令")
             return
         opts = _options()
         if opts is None:
@@ -301,7 +300,7 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
         rows.append(
             ft.Row(
                 controls=[
-                    ft.Text("Preset apps", size=tokens.FONT_XS, color=theme.text_dim()),
+                    ft.Text("检测到的应用", size=tokens.FONT_XS, color=theme.text_dim()),
                     ft.Container(expand=True),
                     ft.ProgressRing(
                         width=tokens.PROGRESS_RING_SM,
@@ -312,7 +311,7 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
                     ft.IconButton(
                         icon=ft.Icons.REFRESH_ROUNDED,
                         icon_size=tokens.ICON_SM,
-                        tooltip="Scan this container again for installed apps",
+                        tooltip="重新扫描此容器内已安装的应用",
                         disabled=probe_ui["busy"],
                         on_click=lambda _e: page.run_task(_probe, True),
                     ),
@@ -322,25 +321,23 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
             )
         )
         rows.append(app_results)
-        # ONLY this container's presets (owner ruling 2026-11-17): a preset
-        # made for another distro must not appear in every sheet.
         presets = [
             preset
             for preset in (state.app_presets or [])
             if str(preset.get("container") or container) == container
         ]
         if presets:
-            rows.append(ft.Text("Your presets", size=tokens.FONT_XS, color=theme.text_dim()))
+            rows.append(ft.Text("我的预设", size=tokens.FONT_XS, color=theme.text_dim()))
             rows.extend(_preset_tile(preset) for preset in presets)
         rows.append(_app_cell[0])
         rows.append(
             ft.Row(
                 controls=[
                     ft.TextButton(
-                        "Save as preset…",
+                        "保存为预设…",
                         icon=ft.Icons.BOOKMARK_ADD_ROUNDED,
                         on_click=_save_preset_dialog,
-                        tooltip="Name this command and keep it for one-tap runs",
+                        tooltip="为该命令命名并保存，方便下次一键启动",
                     ),
                 ],
                 alignment=ft.MainAxisAlignment.START,
@@ -366,14 +363,14 @@ def show_display_sheet(page: ft.Page, methods, container: str, caps: dict) -> No
             pass
 
     dlg = ft.AlertDialog(
-        title=ft.Text(f"Display: {container}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+        title=ft.Text(f"显示：{container}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
         content=ft.Column(
             controls=[body],
             scroll=ft.ScrollMode.AUTO,
             width=_sheet_width(page),
             height=_dialog_height(page),
         ),
-        actions=[ft.TextButton("Close", on_click=lambda _e: page.pop_dialog())],
+        actions=[ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog())],
     )
 
     def _on_dismiss(_e=None) -> None:

@@ -5,10 +5,9 @@ from __future__ import annotations
 import flet as ft
 
 from core import styles, theme, tokens
-from core.constants import AD_SLOT_NO_CONTAINERS
 
-NO_CONTAINERS_TITLE = "No containers installed"
-NO_CONTAINERS_MESSAGE = "Install a container first to get started."
+NO_CONTAINERS_TITLE = "暂无已安装容器"
+NO_CONTAINERS_MESSAGE = "请先安装一个容器再开始使用。"
 
 
 def card(content: ft.Control, padding: int | ft.Padding = tokens.SPACE_MD) -> ft.Control:
@@ -190,12 +189,8 @@ def no_containers_empty_state() -> ft.Control:
     )
 
 
-def containers_required_empty_state(page=None, ad_slot: str = AD_SLOT_NO_CONTAINERS) -> ft.Control:
-    """The ONE no-container state for Files AND Terminal — the Files empty
-    state (icon + title + message) with the banner ad row beneath, so both
-    tabs show the identical thing instead of hardcoded copies."""
-    from components.banner_ad import pooled_banner_ad
-
+def containers_required_empty_state(page=None) -> ft.Control:
+    """The ONE no-container state for Files AND Terminal."""
     return ft.Column(
         controls=[
             ft.Container(
@@ -203,7 +198,6 @@ def containers_required_empty_state(page=None, ad_slot: str = AD_SLOT_NO_CONTAIN
                 alignment=ft.Alignment.CENTER,
                 expand=True,
             ),
-            pooled_banner_ad(ad_slot, page),
             ft.Container(height=tokens.NAV_BAR_CLEARANCE),
         ],
         expand=True,

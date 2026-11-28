@@ -110,7 +110,7 @@ def test_terminal_view_source_has_switcher_tabs_and_fab_actions():
     assert "build_terminal_fab" in source
     assert "CLEAR_ALL_ROUNDED" in source
     assert "FOLDER_OPEN_ROUNDED" in source
-    assert "Theme Presets" in source
+    assert "配色主题" in source
 
 
 def test_terminal_view_wires_bell_and_shortcut():

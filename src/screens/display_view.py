@@ -17,15 +17,13 @@ import asyncio
 import flet as ft
 
 from components import card, containers_required_empty_state, section_header
-from components.banner_ad import insert_periodic, pooled_banner_ad
 from core import styles, theme, tokens
-from core.constants import AD_SLOT_DISPLAY
 from core.state import state
 from screens.display_rows import failed_rows, session_rows
 from screens.display_sheets.sheet_parts import sandbox_default, with_sandbox
 from state.controller_ctx import ControllerMethodsCtx
 
-GESTURE_HINT = "In the viewer: one finger drags the mouse, two fingers scroll, pinch zooms."
+GESTURE_HINT = "查看器手势：单指拖动移动鼠标，双指滑动滚动，双指捏合缩放。"
 
 
 def _section(title: str, action, rows: list[ft.Control]) -> ft.Control:
@@ -80,16 +78,13 @@ def DisplayView() -> ft.Control:
 
     if running:
         sections.append(
-            _section("Running", None, session_rows(running, page=page, methods=methods))
+            _section("正在运行", None, session_rows(running, page=page, methods=methods))
         )
 
     failed = manager.failed() if manager else []
     if failed:
-        sections.append(_section("Failed", None, failed_rows(failed, page=page, methods=methods)))
+        sections.append(_section("启动失败", None, failed_rows(failed, page=page, methods=methods)))
 
-    # A display still starting gets a live progress card — driven by the
-    # OBSERVABLE display_status (set the instant start_display begins), so it
-    # appears without any tab switch. The manager lookup only supplies the key.
     starting_key = ""
     if st.display_status == "starting":
         starting = manager.starting() if manager else []
@@ -109,12 +104,12 @@ def DisplayView() -> ft.Control:
                             width=tokens.PROGRESS_RING_MD, height=tokens.PROGRESS_RING_MD
                         ),
                         ft.Text(
-                            st.display_status_text or f"starting {starting_key}…",
+                            st.display_status_text or f"正在启动 {starting_key}…",
                             size=tokens.FONT_SM,
                             color=theme.text(),
                             expand=True,
                         ),
-                        ft.TextButton("Cancel", on_click=_cancel),
+                        ft.TextButton("取消", on_click=_cancel),
                     ],
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     spacing=tokens.SPACE_SM,
@@ -125,7 +120,7 @@ def DisplayView() -> ft.Control:
 
     containers = [row.get("name", "?") for row in st.containers]
     if not containers and not running and not starting_key:
-        return containers_required_empty_state(page, ad_slot="display-empty")
+        return containers_required_empty_state(page)
 
     # How the viewer behaves on a phone is not guessable: say it up front
     # (owner 2026-11-17, "I didn't notice the hints of two fingers to swipe").
@@ -204,11 +199,10 @@ def DisplayView() -> ft.Control:
                     ft.Row(
                         controls=[
                             ft.Checkbox(
-                                label="no sandbox",
+                                label="无沙盒模式",
                                 value=checked,
                                 scale=tokens.SWITCH_SCALE,
-                                tooltip="Add --no-sandbox for this app "
-                                "(Chromium and Electron need it)",
+                                tooltip="为此应用添加 --no-sandbox 参数（Chromium 和 Electron 应用需要）",
                                 on_change=lambda e, c=cmd: set_sandbox(
                                     {**sandbox, c: bool(e.control.value)}
                                 ),
@@ -216,7 +210,7 @@ def DisplayView() -> ft.Control:
                             ft.IconButton(
                                 icon=ft.Icons.DELETE_OUTLINE_ROUNDED,
                                 icon_size=tokens.ICON_SM,
-                                tooltip="Delete preset",
+                                tooltip="删除预设",
                                 on_click=_delete_preset(str(preset.get("name", ""))),
                             ),
                         ],
@@ -264,7 +258,7 @@ def DisplayView() -> ft.Control:
                             expand=True,
                         ),
                         ft.FilledButton(
-                            "Open display",
+                            "打开显示",
                             icon=ft.Icons.DESKTOP_WINDOWS,
                             on_click=_open,
                             height=tokens.CONTROL_SM,
@@ -281,9 +275,7 @@ def DisplayView() -> ft.Control:
         )
 
     if containers:
-        sections.append(_section("Distros", None, [_display_card(n) for n in containers]))
-        # One banner between the two sections (owner ruling 2026-11-17).
-        sections.append(pooled_banner_ad(AD_SLOT_DISPLAY, page))
+        sections.append(_section("容器", None, [_display_card(n) for n in containers]))
 
     # ── Presets (last, grows with installed apps) ─────────────────────────────
     detected_rows: list[ft.Control] = []
@@ -334,11 +326,10 @@ def DisplayView() -> ft.Control:
                             ft.Row(
                                 controls=[
                                     ft.Checkbox(
-                                        label="no sandbox",
+                                        label="无沙盒模式",
                                         value=checked,
                                         scale=tokens.SWITCH_SCALE,
-                                        tooltip="Add --no-sandbox for this app "
-                                        "(Chromium and Electron need it)",
+                                        tooltip="为此应用添加 --no-sandbox 参数（Chromium 和 Electron 应用需要）",
                                         on_change=lambda e, c=cmd: set_sandbox(
                                             {**sandbox, c: bool(e.control.value)}
                                         ),
@@ -356,14 +347,11 @@ def DisplayView() -> ft.Control:
             )
     preset_rows: list[ft.Control] = list(detected_rows)
     preset_rows.extend(_manual_preset_row(preset) for preset in st.app_presets or [])
-    # A banner after every 5th preset, never after the last (owner ruling:
-    # the same cadence as the Docker Hub search results).
-    preset_rows = insert_periodic(preset_rows, "display-presets", page=page)
     preset_content: ft.Control = (
         ft.Column(controls=preset_rows, spacing=tokens.SPACE_XXS)
         if preset_rows
         else ft.Text(
-            "No presets yet. Install apps in a container or save a preset from the display sheet.",
+            "暂无预设。请在容器中安装图形应用，或从「打开显示」面板中保存命令预设。",
             size=tokens.FONT_XS,
             color=theme.text_dim(),
         )
@@ -379,7 +367,7 @@ def DisplayView() -> ft.Control:
             ft.IconButton(
                 icon=ft.Icons.REFRESH_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="Scan every container again for installed apps",
+                tooltip="重新扫描所有容器中已安装的图形应用",
                 disabled=refreshing,
                 on_click=_refresh_presets,
             ),
@@ -389,7 +377,7 @@ def DisplayView() -> ft.Control:
         tight=True,
     )
     sections.append(
-        _section("Presets", refresh_action, [card(preset_content, padding=tokens.SPACE_SM)])
+        _section("应用预设", refresh_action, [card(preset_content, padding=tokens.SPACE_SM)])
     )
 
     sections.append(ft.Container(height=tokens.NAV_BAR_CLEARANCE))

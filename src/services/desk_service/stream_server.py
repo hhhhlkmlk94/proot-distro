@@ -38,7 +38,7 @@ _WRITE_HIGH_WATER = tokens.WS_WRITE_HIGH_WATER_BYTES  # drain only when the buff
 _CODE_PAGE = """<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Display access</title>
+<title>显示访问验证</title>
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
 background:#121218;color:#CDD6F4;font-family:system-ui,sans-serif}
@@ -53,11 +53,11 @@ button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:999px;
 background:#89B4FA;color:#121218;font-weight:700;font-size:15px}
 </style></head>
 <body><form method="get" action="/">
-<h2>Display access</h2>
-<p>Enter the access code shown in the app's Share dialog.</p>
+<h2>显示访问验证</h2>
+<p>请输入应用中分享弹窗显示的 6 位访问码。</p>
 __ERROR__
 <input name="code" maxlength="6" autocapitalize="characters" autocomplete="off" autofocus>
-<button type="submit">Open display</button>
+<button type="submit">打开显示</button>
 </form></body></html>
 """
 

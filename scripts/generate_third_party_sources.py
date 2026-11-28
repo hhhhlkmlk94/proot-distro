@@ -178,7 +178,7 @@ def generate_markdown() -> str:
         "",
         "This offer is valid for at least three (3) years from the date of release to any third",
         "party for no charge other than the cost of physically performing source distribution.",
-        f"To request source code via durable physical medium, contact: contact@{REPO_OWNER.lower()}.ng",
+        f"Source code and release archives are hosted at https://github.com/{REPO_OWNER}/{REPO_NAME}.",
     ]
 
     lines.extend(
@@ -306,7 +306,6 @@ def generate_markdown() -> str:
             "|---|---|---|",
             "| `proot-distro` | GPL-3.0-only | https://github.com/termux/proot-distro |",
             "| `flet` | Apache-2.0 | https://github.com/flet-dev/flet |",
-            "| `flet-ads` | Apache-2.0 | https://github.com/flet-dev/flet |",
             "| `flet-terminal` | MIT | https://github.com/Nwokike/flet-terminal |",
             "| `flet-notifications` | Apache-2.0 | https://github.com/flet-dev/flet |",
             "| `flet-webview` | Apache-2.0 | https://github.com/flet-dev/flet |",

@@ -70,15 +70,12 @@ class SessionOpenMixin:
                 extra_env=self._shell_env_for(container),
             )
         except Exception as exc:
-            state.session_error = f"could not open {container}: {_reason(exc)}"
+            state.session_error = f"无法打开 {container}：{_reason(exc)}"
             self.show_snack(state.session_error)
             logger.exception("Could not open shell for %s", container)
             return
         state.active_session = entry.key
         await self._update_fgs()
-        # Interstitial at the natural break of opening a shell (allowed by
-        # AdMob placement rules — terminal-adjacent breaks only, never mid-type).
-        await self.ad_service.show_interstitial()
 
     async def open_session_with_options(self, container: str, opts: dict) -> None:
         """Open a NEW shell with the upstream login options (100% proot-distro
@@ -90,7 +87,7 @@ class SessionOpenMixin:
                 container, options=opts, extra_env=self._shell_env_for(container)
             )
         except Exception as exc:
-            state.session_error = f"could not open {container}: {_reason(exc)}"
+            state.session_error = f"无法打开 {container}：{_reason(exc)}"
             self.show_snack(state.session_error)
             # Never re-raise: an exception out of a page.run_task handler lands
             # in Flet's future callback and becomes a page-error storm.
@@ -98,18 +95,15 @@ class SessionOpenMixin:
             return
         state.active_session = entry.key
         await self._update_fgs()
-        await self.ad_service.show_interstitial()
 
     async def leave_session(self) -> None:
         state.active_session = None
-        await self.ad_service.show_interstitial()
 
     async def close_session(self, session_key: str) -> None:
         await asyncio.to_thread(self.session_manager.close, session_key)
         if state.active_session == session_key:
             state.active_session = None
         await self._update_fgs()  # stops only when no shells AND no displays remain
-        await self.ad_service.show_interstitial()
 
     async def exit_app(self) -> None:
         """Kill all sessions and displays, stop the foreground service, exit."""
@@ -124,12 +118,6 @@ class SessionOpenMixin:
                 await notifications.cancel_all()  # leave no stale shade entries
             except Exception as exc:
                 logger.debug("notification cleanup failed: %s", exc)
-        ads = getattr(self, "ad_service", None)
-        if ads is not None:
-            try:
-                await ads.close()
-            except Exception as exc:
-                logger.debug("ad cleanup failed: %s", exc)
         # Android: finish the activity directly.
         try:
             from jnius import autoclass

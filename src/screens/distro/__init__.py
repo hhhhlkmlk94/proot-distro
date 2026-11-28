@@ -5,16 +5,10 @@ from __future__ import annotations
 import flet as ft
 
 from components import card, empty_state, pill_dropdown, probe_banner, section_header
-from components.banner_ad import insert_periodic, pooled_banner_ad
 from components.brand_hero import build_brand_hero
 from components.ui import house_field, search_field
 from core import layout, theme, tokens
-from core.constants import (
-    AD_SLOT_CONTAINERS,
-    AD_SLOT_INSTALL_LIST,
-    AD_SLOT_SEARCH_EMPTY,
-    SEARCH_LIMIT_DEFAULT,
-)
+from core.constants import SEARCH_LIMIT_DEFAULT
 from core.state import state
 from screens.container_card import build_container_card
 from services import proot_service
@@ -51,10 +45,10 @@ def DistroView() -> ft.Control:
         arch_sel = "" if arch_choice == "host" else arch_choice
         extras = []
         if arch_sel:
-            extras.append(f"arch {arch_sel}")
+            extras.append(f"架构 {arch_sel}")
         if insecure:
-            extras.append("insecure registry allowed")
-        note = (" · " + ", ".join(extras)) if extras else ""
+            extras.append("允许非安全镜像源")
+        note = (" · " + "，".join(extras)) if extras else ""
 
         def _confirm(_e) -> None:
             page.pop_dialog()
@@ -65,17 +59,17 @@ def DistroView() -> ft.Control:
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text(f"Install {image}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+                title=ft.Text(f"安装 {image}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
                 content=ft.Text(
-                    "Downloads official rootfs layers into private storage. "
-                    "The download starts only after you tap Install." + note,
+                    "将从官方镜像仓库拉取 rootfs 层至应用私有存储。点击「下载并安装」后才会开始下载。"
+                    + note,
                     size=tokens.FONT_XS,
                     color=theme.text_dim(),
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                    ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                     ft.FilledButton(
-                        "Download & Install",
+                        "下载并安装",
                         on_click=_confirm,
                         style=ft.ButtonStyle(
                             shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL),
@@ -146,7 +140,7 @@ def DistroView() -> ft.Control:
                         expand=True,
                     ),
                     ft.FilledButton(
-                        "Open" if already else "Install",
+                        "打开" if already else "安装",
                         icon=ft.Icons.TERMINAL_ROUNDED if already else None,
                         on_click=_action,
                         height=tokens.CONTROL_SM,
@@ -166,21 +160,21 @@ def DistroView() -> ft.Control:
     # install → insecure switch (inside the box, like the limit in search);
     # search → tiny limit dropdown. Both keep paste.
     limit_dropdown = pill_dropdown(
-        "Limit",
+        "数量",
         ft.Icons.FILTER_ALT_ROUNDED,
         [str(n) for n in (25, 50, 100)],
         search_limit if search_limit in ("25", "50", "100") else str(SEARCH_LIMIT_DEFAULT),
         set_search_limit,
-        tooltip="Max results (limit), up to Docker Hub page size",
+        tooltip="最大搜索结果数（不超过 Docker Hub 单页上限）",
     )
     # Tiny insecure toggle inside the bar (shield icon; lit when on).
     insecure_switch = ft.IconButton(
         icon=ft.Icons.SHIELD_ROUNDED if insecure else ft.Icons.SHIELD_OUTLINED,
         icon_size=tokens.ICON_SM,
         icon_color=theme.warn() if insecure else theme.text_dim(),
-        tooltip="Allow insecure registry (--allow-insecure): ON"
+        tooltip="允许非安全仓库（--allow-insecure）：已开启"
         if insecure
-        else "Allow insecure registry (--allow-insecure)",
+        else "允许非安全仓库（--allow-insecure）",
         on_click=lambda _e: set_insecure(not insecure),
     )
 
@@ -225,8 +219,8 @@ def DistroView() -> ft.Control:
             padding=ft.Padding.all(tokens.SPACE_XXS),
             content=ft.Row(
                 controls=[
-                    _mode_pill("install", "Install", ft.Icons.DOWNLOAD_ROUNDED),
-                    _mode_pill("search", "Search", ft.Icons.SEARCH_ROUNDED),
+                    _mode_pill("install", "安装", ft.Icons.DOWNLOAD_ROUNDED),
+                    _mode_pill("search", "搜索", ft.Icons.SEARCH_ROUNDED),
                 ],
                 spacing=tokens.SPACE_XS,
             ),
@@ -236,9 +230,9 @@ def DistroView() -> ft.Control:
         alignment=ft.Alignment.CENTER,  # centered like Sherlock's search bar
         content=search_field(
             hint=(
-                "docker image ref (e.g. debian)"
+                "Docker 镜像地址（如 debian）"
                 if mode == "install"
-                else "search Docker Hub (e.g. archlinux)"
+                else "搜索 Docker Hub（如 archlinux）"
             ),
             value=query,
             # No leading icon (owner ruling) — the action icon at the end IS
@@ -248,7 +242,7 @@ def DistroView() -> ft.Control:
                 ft.IconButton(
                     icon=ft.Icons.CONTENT_PASTE_ROUNDED,
                     icon_size=tokens.ICON_SM,
-                    tooltip="Paste from clipboard",
+                    tooltip="从剪贴板粘贴",
                     on_click=lambda _e: page.run_task(_on_paste),
                 ),
                 ft.IconButton(
@@ -257,7 +251,7 @@ def DistroView() -> ft.Control:
                     else ft.Icons.SEARCH_ROUNDED,
                     icon_size=tokens.ICON_MD,
                     icon_color=theme.primary(),
-                    tooltip="Install" if mode == "install" else "Search",
+                    tooltip="安装" if mode == "install" else "搜索",
                     on_click=lambda _e: _consent_install() if mode == "install" else _on_search(),
                 ),
             ],
@@ -268,11 +262,6 @@ def DistroView() -> ft.Control:
         padding=ft.Padding(tokens.SPACE_MD, tokens.SPACE_XS, tokens.SPACE_SM, tokens.SPACE_XS),
     )
 
-    # Certified distros: bare names and bare refs. No versions, no sizes, no
-    # descriptions — Docker Hub resolves each image's current latest when the
-    # user taps Install, and upstream's derive_alias names the container.
-    # Modern/rolling first (Alpine, Arch, Fedora, openSUSE, Kali), the
-    # old-guard stable pair last.
     _POPULAR_DISTROS = (
         ("Alpine", "alpine"),
         ("Fedora", "fedora"),
@@ -282,10 +271,8 @@ def DistroView() -> ft.Control:
         ("Debian", "debian"),
     )
 
-    # Containers first (owner ruling): what you have, then ONE banner, then the
-    # install/search area exactly as before underneath it.
     controls: list[ft.Control] = [
-        build_brand_hero("Linux on Android, no root"),
+        build_brand_hero("在 Android 上免 Root 运行完整 Linux"),
     ]
     if not st.probe_passed:
         controls.append(probe_banner(st.probe_summary))
@@ -296,7 +283,7 @@ def DistroView() -> ft.Control:
     if active_banner:
         controls.append(active_banner)
 
-    controls.append(section_header("Containers"))
+    controls.append(section_header("已安装容器"))
     if st.containers:
         controls.extend(
             build_container_card(row, page, methods, is_narrow) for row in st.containers
@@ -304,8 +291,8 @@ def DistroView() -> ft.Control:
     else:
         controls.append(
             empty_state(
-                "No containers yet",
-                "Install any Docker image to begin.",
+                "暂无容器",
+                "安装任意 Docker 镜像即可开始使用。",
                 icon=ft.Icons.INVENTORY_2_OUTLINED,
             )
         )
@@ -313,33 +300,28 @@ def DistroView() -> ft.Control:
         controls.append(
             ft.Text(st.data_note, size=tokens.FONT_XS, color=theme.warn(), selectable=True)
         )
-    # One banner between the container list and the install area (owner ruling).
-    controls.append(pooled_banner_ad(AD_SLOT_CONTAINERS, page))
 
-    # Install options — Sherlock pattern: an options row UNDER the install bar,
-    # single horizontal track that scrolls on narrow screens (START-aligned so
-    # the leading control never clips). Compact controls, no card.
     install_options = ft.Container(
         visible=mode == "install",  # arch + name apply to installs only
         content=ft.Row(
             controls=[
                 pill_dropdown(
-                    "Arch (-a)",
+                    "架构 (-a)",
                     ft.Icons.MEMORY_ROUNDED,
                     list(_ARCH_CHOICES),
                     arch_choice,
                     set_arch_choice,
-                    tooltip="Target CPU architecture (-a/--architecture; default: host)",
-                    labels={"host": f"host ({proot_service.host_arch()})"},
+                    tooltip="目标 CPU 架构（-a/--architecture；默认：本机架构）",
+                    labels={"host": f"本机 ({proot_service.host_arch()})"},
                 ),
                 house_field(
-                    hint="container name (-n, optional)",
+                    hint="容器名称 (-n，可选)",
                     value=name,
                     on_change=lambda e: set_name(e.control.value),
                     height=tokens.CONTROL_SM,
                     text_size=tokens.FONT_XS,
                     width=tokens.FIELD_NAME_WIDTH,
-                    tooltip="Custom container name (-n); blank = derived from the image",
+                    tooltip="自定义容器名称 (-n)；留空则从镜像名自动生成",
                 ),
             ],
             wrap=False,
@@ -351,47 +333,32 @@ def DistroView() -> ft.Control:
         padding=ft.Padding(tokens.SPACE_LG, tokens.SPACE_XS, tokens.SPACE_LG, 0),
     )
 
-    # Install/search bar first, its options row under it, popular distros below.
-    controls.append(section_header("Install" if mode == "install" else "Search Docker Hub"))
+    controls.append(section_header("安装" if mode == "install" else "搜索 Docker Hub"))
     controls.append(mode_swap)
     controls.append(main_bar)
     controls.append(install_options)
     if mode == "install":
         controls.append(
             ft.Text(
-                "Host runs at full speed; other architectures use an emulator and may be slower.",
+                "本机架构以原生全速运行；其他架构通过 QEMU 模拟运行，速度会较慢。",
                 size=tokens.FONT_XXS,
                 color=theme.text_dim(),
             )
         )
         controls.extend([_distro_tile(label, ref) for label, ref in _POPULAR_DISTROS])
-        # One banner after the certified-distro list (owner ruling 2026-11-17).
-        controls.append(pooled_banner_ad(AD_SLOT_INSTALL_LIST, page))
 
-    # Install logs — the live stage line under the install section.
     if mode == "install" and (st.installing or st.busy_note):
         progress = (
-            f"installing {st.installing}: {st.install_stage}" if st.installing else st.busy_note
+            f"正在安装 {st.installing}：{st.install_stage}" if st.installing else st.busy_note
         )
         controls.append(ft.Text(progress, size=tokens.FONT_SM, color=theme.accent()))
 
-    # Search status + results sit DIRECTLY under the search bar in both modes
-    # (mirrors the examples under the install box), so results never land after
-    # containers or bunched at the bottom. Long result lists get a banner after
-    # every 5th; an empty result set gets one sticky banner.
     if st.search_status:
         controls.append(ft.Text(st.search_status, size=tokens.FONT_XS, color=theme.text_dim()))
     result_cards = sections.build_search_results(st, _consent_install)
-    # One banner after every 5th result, never after the last (shared helper).
-    result_cards = insert_periodic(result_cards, "search", page=page)
     if result_cards:
         controls.extend(result_cards)
-    elif mode == "search":
-        # No results yet — including the fresh search screen before the first
-        # query — keeps one sticky banner (owner ruling).
-        controls.append(pooled_banner_ad(AD_SLOT_SEARCH_EMPTY, page))
 
-    # No banner after the last section — banners live between sections only.
     controls.append(ft.Container(height=tokens.NAV_BAR_CLEARANCE))
 
     return ft.Column(

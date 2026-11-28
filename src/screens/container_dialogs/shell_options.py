@@ -41,14 +41,14 @@ def option_error(container: str, users: list[dict], values: dict) -> str | None:
     user = str(values.get("user") or "root").strip()
     name = user.split(":", 1)[0]
     if not name:
-        return "enter a user name, a uid, or name:group"
+        return "请输入用户名、UID 或 user:group"
     if not name.isdigit() and name not in names:
         shown = ", ".join(names[:8]) + ("…" if len(names) > 8 else "")
-        return f"no user {name!r} in {container}. It defines: {shown}"
+        return f"容器 {container} 中不存在用户 {name!r}，已有用户：{shown}"
 
     workdir = str(values.get("work_dir") or "").strip()
     if workdir and not proot_service.guest_path_exists(container, workdir):
-        return f"work dir {workdir} does not exist in {container}"
+        return f"容器 {container} 中不存在工作目录 {workdir}"
 
     _env_lines, bind_lines, error = parse_env_bind(values.get("env_text"), values.get("bind_text"))
     if error:
@@ -56,13 +56,13 @@ def option_error(container: str, users: list[dict], values: dict) -> str | None:
     for line in bind_lines:
         host = line.split(":", 1)[0]
         if not host:
-            return f"bind needs a host path: {line}"
+            return f"挂载参数缺少宿主机路径：{line}"
         if not Path(host).exists():
-            return f"bind source does not exist on this device: {host}"
+            return f"设备宿主机路径不存在：{host}"
 
     emu = str(values.get("emulator") or "").strip()
     if emu and not (Path(emu).is_file() and os.access(emu, os.X_OK)):
-        return f"emulator is not an executable file: {emu}"
+        return f"模拟器路径不是可执行文件：{emu}"
     return None
 
 
@@ -75,18 +75,18 @@ def ask_shell_options(page: ft.Page, methods, container: str) -> None:
 
     chosen_user = {"value": "root"}
     user_pill = pill_dropdown(
-        "User",
+        "用户",
         ft.Icons.PERSON_ROUNDED,
         names,
         "root",
         lambda value: chosen_user.update(value=value),
-        tooltip="Login user (--user), read from this container's /etc/passwd",
+        tooltip="登录用户（--user），读取自容器内 /etc/passwd",
     )
-    user_extra = _field("or uid / name:group", "e.g. 1000  or  app:app")
+    user_extra = _field("或手动输入 UID / user:group", "例如 1000 或 app:app")
 
-    work_dir = _field("Work dir (-w)", GUEST_HOME)
-    env = _multiline("Env (-e VAR=VALUE)", "one per line")
-    bind = _multiline("Bind (-b HOST[:GUEST])", "one per line")
+    work_dir = _field("工作目录 (-w)", GUEST_HOME)
+    env = _multiline("环境变量 (-e VAR=VALUE)", "每行一条")
+    bind = _multiline("目录挂载 (-b HOST[:GUEST])", "每行一条")
 
     def _toggle(label: str) -> ft.Switch:
         """House toggle: the scaled switch with a compact label in front."""
@@ -100,16 +100,16 @@ def ask_shell_options(page: ft.Page, methods, container: str) -> None:
         return sw
 
     toggle_rows: dict[str, ft.Control] = {}
-    shared_tmp = _toggle("Shared tmp (--shared-tmp)")
-    shared_home = _toggle("Shared home (--shared-home)")
-    fix_low_ports = _toggle("Fix low ports (--fix-low-ports)")
-    isolated = _toggle("Isolated (--isolated)")
+    shared_tmp = _toggle("共享 tmp (--shared-tmp)")
+    shared_home = _toggle("共享主目录 (--shared-home)")
+    fix_low_ports = _toggle("修复低端口权限 (--fix-low-ports)")
+    isolated = _toggle("环境隔离 (--isolated)")
     emulator = _field(
-        "Emulator (--emulator PATH)",
-        "/path/to/qemu-<arch> (foreign-arch images only)",
+        "模拟器 (--emulator PATH)",
+        "/path/to/qemu-<arch>（仅跨架构容器需要）",
     )
-    hostname = _field("Hostname (--hostname)", "guest hostname")
-    kernel = _field("Kernel release (--kernel)", "uname -r string")
+    hostname = _field("主机名 (--hostname)", "容器主机名")
+    kernel = _field("内核版本 (--kernel)", "uname -r 字符串")
 
     def _save(_e) -> None:
         user = (user_extra.value or "").strip() or chosen_user["value"] or "root"
@@ -148,7 +148,7 @@ def ask_shell_options(page: ft.Page, methods, container: str) -> None:
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                f"Shell options: {container}",
+                f"终端启动参数：{container}",
                 size=tokens.FONT_LG,
                 weight=ft.FontWeight.BOLD,
             ),
@@ -165,10 +165,10 @@ def ask_shell_options(page: ft.Page, methods, container: str) -> None:
                     hostname,
                     kernel,
                     emulator,
-                    toggle_rows["Shared tmp (--shared-tmp)"],
-                    toggle_rows["Shared home (--shared-home)"],
-                    toggle_rows["Fix low ports (--fix-low-ports)"],
-                    toggle_rows["Isolated (--isolated)"],
+                    toggle_rows["共享 tmp (--shared-tmp)"],
+                    toggle_rows["共享主目录 (--shared-home)"],
+                    toggle_rows["修复低端口权限 (--fix-low-ports)"],
+                    toggle_rows["环境隔离 (--isolated)"],
                 ],
                 tight=True,
                 spacing=tokens.SPACE_XS,
@@ -176,9 +176,9 @@ def ask_shell_options(page: ft.Page, methods, container: str) -> None:
                 width=tokens.DIALOG_WIDTH,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Open shell",
+                    "打开终端",
                     on_click=_save,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)

@@ -1,10 +1,4 @@
-"""Row builders for the Display tab's Running and Failed sections.
-
-Split out of display_view.py (file-size rule): these are pure builders that
-receive the page and the controller methods, so the view's component body stays
-small while the row shapes (immediate "stopping…", crash honesty with Retry and
-Dismiss) stay in one place.
-"""
+"""Row builders for the Display tab's Running and Failed sections."""
 
 from __future__ import annotations
 
@@ -19,8 +13,6 @@ def session_rows(sessions: list, *, page, methods) -> list[ft.Control]:
     """One card per live session: key, port, Open, and the session menu."""
     rows = []
     for session in sessions:
-        # An app display runs one command; a bare display is the X server
-        # started from a terminal. The row icon says which.
         row_icon = (
             ft.Icons.DESKTOP_WINDOWS if session.mode == "display" else ft.Icons.WINDOW_ROUNDED
         )
@@ -33,8 +25,6 @@ def session_rows(sessions: list, *, page, methods) -> list[ft.Control]:
             page.run_task(methods.stop_display, key)
 
         if stopping:
-            # Immediate feedback while the stop runs — the row is removed
-            # by the next transition notification once it completes.
             row_controls = [
                 ft.ProgressRing(width=tokens.PROGRESS_RING_MD, height=tokens.PROGRESS_RING_MD),
                 ft.Text(
@@ -44,7 +34,7 @@ def session_rows(sessions: list, *, page, methods) -> list[ft.Control]:
                     color=theme.text(),
                     expand=True,
                 ),
-                ft.Text("stopping…", size=tokens.FONT_SM, color=theme.text_dim()),
+                ft.Text("正在停止…", size=tokens.FONT_SM, color=theme.text_dim()),
             ]
         else:
             row_controls = [
@@ -57,12 +47,12 @@ def session_rows(sessions: list, *, page, methods) -> list[ft.Control]:
                     expand=True,
                 ),
                 ft.Text(
-                    f"port {session.port}",
+                    f"端口 {session.port}",
                     size=tokens.FONT_SM,
                     color=theme.text_dim(),
                 ),
                 ft.FilledButton(
-                    "Open",
+                    "打开",
                     on_click=_resume,
                     height=tokens.CONTROL_MD,
                     style=ft.ButtonStyle(
@@ -72,22 +62,22 @@ def session_rows(sessions: list, *, page, methods) -> list[ft.Control]:
                 ft.PopupMenuButton(
                     icon=ft.Icons.MORE_VERT_ROUNDED,
                     icon_size=tokens.ICON_MD,
-                    tooltip="More",
+                    tooltip="更多",
                     items=[
                         ft.PopupMenuItem(
-                            content=ft.Text("Share"),
+                            content=ft.Text("分享"),
                             on_click=lambda _e, k=session.key: page.run_task(
                                 methods.share_display, k
                             ),
                         ),
                         ft.PopupMenuItem(
-                            content=ft.Text("Logs"),
+                            content=ft.Text("日志"),
                             on_click=lambda _e, k=session.key: page.run_task(
                                 methods.show_display_logs, k
                             ),
                         ),
                         ft.PopupMenuItem(
-                            content=ft.Text("Stop"),
+                            content=ft.Text("停止"),
                             on_click=_stop,
                         ),
                     ],
@@ -97,9 +87,6 @@ def session_rows(sessions: list, *, page, methods) -> list[ft.Control]:
             card(
                 ft.Container(
                     content=ft.Row(
-                        # No wrap: a Row with an expand child inside a Wrap
-                        # is the Expanded-in-Wrap layout bug (the row
-                        # scattered its actions). The title flexes instead.
                         controls=row_controls,
                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         spacing=tokens.SPACE_SM,
@@ -114,9 +101,7 @@ def session_rows(sessions: list, *, page, methods) -> list[ft.Control]:
 
 
 def failed_rows(sessions: list, *, page, methods) -> list[ft.Control]:
-    """Crash honesty: a failed display is a VISIBLE row — what happened,
-    its log, a same-shape Retry, and a Dismiss (never silent; device
-    audit 2026-11-13: crashed rows used to vanish without a word)."""
+    """Crash honesty: a failed display is a VISIBLE row."""
     rows = []
     for session in sessions:
 
@@ -148,7 +133,7 @@ def failed_rows(sessions: list, *, page, methods) -> list[ft.Control]:
                                         color=theme.text(),
                                     ),
                                     ft.Text(
-                                        session.error or "the display failed",
+                                        session.error or "显示会话启动失败",
                                         size=tokens.FONT_XS,
                                         color=theme.text_dim(),
                                         max_lines=tokens.MAX_LINES_TWO,
@@ -158,12 +143,12 @@ def failed_rows(sessions: list, *, page, methods) -> list[ft.Control]:
                                 spacing=tokens.SPACE_XXS,
                                 expand=True,
                             ),
-                            ft.TextButton("Logs", on_click=_logs),
-                            ft.TextButton("Retry", on_click=_retry),
+                            ft.TextButton("日志", on_click=_logs),
+                            ft.TextButton("重试", on_click=_retry),
                             ft.IconButton(
                                 icon=ft.Icons.CLOSE_ROUNDED,
                                 icon_color=theme.warn(),
-                                tooltip="Dismiss (stop the failed display)",
+                                tooltip="关闭（停止失败的显示）",
                                 on_click=_dismiss,
                             ),
                         ],

@@ -2,6 +2,7 @@ name: App Build
 
 on:
   push:
+    branches: ["zh-cn"]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -35,30 +36,19 @@ jobs:
         with:
           python-version: "3.14"
       - name: Install (project + dev group)
-        run: uv sync --frozen --group dev
+        run: uv sync --no-install-project --group dev
       - name: Ruff
         run: |
-          uv run ruff check src tests scripts/build_flet_proot_wheel.py scripts/build_flet_xvnc_wheel.py scripts/build_flet_pulseaudio_wheel.py scripts/build_flet_qemu_wheel.py scripts/fetch_novnc.py scripts/check_elf_alignment.py scripts/generate_third_party_sources.py scripts/generate_release_notes.py
-          uv run ruff format --check src tests scripts/build_flet_proot_wheel.py scripts/build_flet_xvnc_wheel.py scripts/build_flet_pulseaudio_wheel.py scripts/build_flet_qemu_wheel.py scripts/fetch_novnc.py scripts/check_elf_alignment.py scripts/generate_third_party_sources.py scripts/generate_release_notes.py
+          uv run --no-sync ruff check src tests scripts/build_flet_proot_wheel.py scripts/build_flet_xvnc_wheel.py scripts/build_flet_pulseaudio_wheel.py scripts/build_flet_qemu_wheel.py scripts/fetch_novnc.py scripts/check_elf_alignment.py scripts/generate_third_party_sources.py scripts/generate_release_notes.py
+          uv run --no-sync ruff format --check src tests scripts/build_flet_proot_wheel.py scripts/build_flet_xvnc_wheel.py scripts/build_flet_pulseaudio_wheel.py scripts/build_flet_qemu_wheel.py scripts/fetch_novnc.py scripts/check_elf_alignment.py scripts/generate_third_party_sources.py scripts/generate_release_notes.py
       - name: Flet API guard (AST, installed flet)
         run: |
           for f in $(find src -name "*.py"); do
             uv run --no-sync python tests/check_flet_api.py "$f" || exit 1
           done
-      - name: AdMob production-ID guard (no test IDs ship)
-        run: |
-          # Scan only shipped config/source — this workflow file itself contains
-          # the pattern string, so .github/ must not be in the grep paths.
-          if grep -rn "3940256099942544" pyproject.toml src/ docs/ README.md; then
-            echo "::error::Google's public AdMob TEST id found — v1.0.0+ ships production IDs only"
-            exit 1
-          fi
-          grep -q "ca-app-pub-5679949845754640~7325028963" pyproject.toml
-          grep -q "ca-app-pub-5679949845754640/6520707042" src/services/ad_service.py
-          grep -q "ca-app-pub-5679949845754640/4029827969" src/components/banner_ad.py
       - name: Release identity consistency
         run: |
-          uv run --frozen python - <<'PY'
+          uv run --no-sync python - <<'PY'
           import json, os, sys, tomllib
 
           py = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
@@ -82,9 +72,6 @@ jobs:
           if felb != env_b:
               errs.append(f"tool.flet.build_number {felb} != BUILD_NUMBER {env_b}")
 
-          # PEP 440 comparison — the old dotted-int vt() flagged "1.0" vs
-          # "1.0.0" (the same version) as AHEAD and crashed on pre-release
-          # strings like "1.0.0-rc1".
           from packaging.version import InvalidVersion, Version
 
           def vt(s):
@@ -114,9 +101,9 @@ jobs:
               sys.exit(1)
           PY
       - name: Tests
-        run: uv run pytest -q -m "not live"
+        run: uv run --no-sync pytest -q -m "not live"
       - name: Termux pin guard
-        run: uv run pytest -q -m live tests/test_pinned_sources.py
+        run: uv run --no-sync pytest -q -m live tests/test_pinned_sources.py
 
   prepare-release:
     needs: [quality]
@@ -133,13 +120,13 @@ jobs:
         run: |
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             echo "TAG_NAME=${{ github.ref_name }}" >> $GITHUB_OUTPUT
-            echo "RELEASE_NAME=Proot Distro ${{ github.ref_name }} (pre-release, pending approval)" >> $GITHUB_OUTPUT
+            echo "RELEASE_NAME=Proot Distro X11 汉化版 (${{ github.ref_name }})" >> $GITHUB_OUTPUT
             echo "IS_PRERELEASE=true" >> $GITHUB_OUTPUT
             echo "MAKE_LATEST=false" >> $GITHUB_OUTPUT
           else
             SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
-            echo "TAG_NAME=build-${SHORT_SHA}" >> $GITHUB_OUTPUT
-            echo "RELEASE_NAME=Automated Build (${SHORT_SHA})" >> $GITHUB_OUTPUT
+            echo "TAG_NAME=zh-${SHORT_SHA}" >> $GITHUB_OUTPUT
+            echo "RELEASE_NAME=Proot Distro X11 汉化版 (${SHORT_SHA})" >> $GITHUB_OUTPUT
             echo "IS_PRERELEASE=true" >> $GITHUB_OUTPUT
             echo "MAKE_LATEST=false" >> $GITHUB_OUTPUT
           fi
@@ -147,10 +134,8 @@ jobs:
       - name: Generate release notes from the changelog
         if: github.event_name != 'pull_request'
         run: |
-          # Notes come from src/core/changelog.py — the SAME entry the app's
-          # What's New shows (lm-router pattern). Never a placeholder again.
-          uv sync --frozen
-          uv run --frozen python scripts/generate_release_notes.py \
+          uv sync --no-install-project
+          uv run --no-sync python scripts/generate_release_notes.py \
             --version "${BUILD_VERSION}" \
             --build "${BUILD_NUMBER}" \
             --output release_notes.md
@@ -179,16 +164,16 @@ jobs:
       - uses: astral-sh/setup-uv@v10.0.1
 
       - name: Build native payload wheel set (flet-proot, pinned + sha256-verified)
-        run: uv run python scripts/build_flet_proot_wheel.py --out wheels
+        run: uv run --no-sync python scripts/build_flet_proot_wheel.py --out wheels
 
       - name: Build Xvnc wheel (Termux debs, pinned + sha256-verified)
-        run: uv run python scripts/build_flet_xvnc_wheel.py --out wheels
+        run: uv run --no-sync python scripts/build_flet_xvnc_wheel.py --out wheels
 
       - name: Build PulseAudio wheel (Termux debs, pinned + sha256-verified)
-        run: uv run python scripts/build_flet_pulseaudio_wheel.py --out wheels
+        run: uv run --no-sync python scripts/build_flet_pulseaudio_wheel.py --out wheels
 
       - name: Build QEMU user-mode wheel (Termux debs, pinned + sha256-verified)
-        run: uv run python scripts/build_flet_qemu_wheel.py --out wheels
+        run: uv run --no-sync python scripts/build_flet_qemu_wheel.py --out wheels
 
       - name: Decode signing keystore
         env:
@@ -196,9 +181,9 @@ jobs:
         run: echo "$KEYSTORE_BASE64" | base64 --decode > kiri_keystore.jks
 
       - name: Sync Python deps
-        run: uv sync --frozen --group dev
+        run: uv sync --no-install-project --group dev
 
-      - name: Build APK (split per ABI, legacy packaging)
+      - name: Build APK (arm64-v8a only, legacy packaging)
         env:
           PIP_FIND_LINKS: ${{ github.workspace }}/wheels
           FLET_ANDROID_SIGNING_KEY_STORE: ${{ github.workspace }}/kiri_keystore.jks
@@ -206,21 +191,16 @@ jobs:
           FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          # serious_python's downloadDistArchive_<abi> task (Gradle Download
-          # plugin with useETag/tempAndMove) fails hard when the release-asset
-          # GET returns a truncated/NUL body ("Unable to determine the current
-          # character ... '^@' int 0") — an upstream-CDN flake that hit one ABI
-          # per run. A clean retry (the plugin's ETag/temp state removed with
-          # build/) is the fix; three attempts.
           for attempt in 1 2 3; do
             echo "== flet build apk — attempt $attempt"
-            if uv run flet build apk --yes -v \
+            if uv run --no-sync flet build apk --yes -v \
+                --arch arm64-v8a \
                 --build-version ${{ env.BUILD_VERSION }} \
                 --build-number ${{ env.BUILD_NUMBER }}; then
               exit 0
             fi
             echo "== attempt $attempt failed — cleaning and retrying"
-            uv run flet clean || true
+            uv run --no-sync flet clean || true
             sleep 15
           done
           exit 1
@@ -234,22 +214,12 @@ jobs:
               echo "::error::development-only files found in $artifact"
               exit 1
             fi
-            # The display payloads MUST ship in every ABI (Xvnc + PulseAudio
-            # run in-app; a missing one means the wheel did not reach jniLibs).
-            # split_per_abi = one artifact per ABI, so match the lib dir to the
-            # artifact name (arm64-v8a APK → lib/arm64-v8a/, etc.).
             if [[ "$artifact" == *arm64* ]]; then
               abi_dir="lib/arm64-v8a"
-            elif [[ "$artifact" == *x86_64* ]]; then
-              abi_dir="lib/x86_64"
+              qemu_lib="$abi_dir/libqemu-x86_64.so"
             else
               echo "::error::unexpected artifact name $artifact"
               exit 1
-            fi
-            if [[ "$artifact" == *arm64* ]]; then
-              qemu_lib="$abi_dir/libqemu-x86_64.so"
-            else
-              qemu_lib="$abi_dir/libqemu-aarch64.so"
             fi
             for lib in "$abi_dir/libXvnc.so" "$abi_dir/libpulseaudio.so" \
                        "$abi_dir/module-aaudio-sink.so" "$qemu_lib"; do
@@ -260,13 +230,13 @@ jobs:
             done
           done
 
-      - name: Verify 16 KB page alignment (Google Play requirement)
-        run: uv run python scripts/check_elf_alignment.py build/apk/*.apk
+      - name: Verify 16 KB page alignment
+        run: uv run --no-sync python scripts/check_elf_alignment.py build/apk/*.apk
 
       - name: Verify the packaged display payload budget
         run: |
           set -e
-          limit=58720256   # 56 MiB — the Latin-only font bundle keeps us ~52
+          limit=58720256
           for apk in build/apk/*.apk; do
             size=$(stat -c%s "$apk")
             echo "$apk: $size bytes"
@@ -288,151 +258,3 @@ jobs:
         with:
           tag_name: ${{ needs.prepare-release.outputs.TAG_NAME }}
           files: build/apk/*.apk
-
-  aab:
-    needs: [prepare-release]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: astral-sh/setup-uv@v10.0.1
-
-      - name: Build native payload wheel set (flet-proot, pinned + sha256-verified)
-        run: uv run python scripts/build_flet_proot_wheel.py --out wheels
-
-      - name: Build Xvnc wheel (Termux debs, pinned + sha256-verified)
-        run: uv run python scripts/build_flet_xvnc_wheel.py --out wheels
-
-      - name: Build PulseAudio wheel (Termux debs, pinned + sha256-verified)
-        run: uv run python scripts/build_flet_pulseaudio_wheel.py --out wheels
-
-      - name: Build QEMU user-mode wheel (Termux debs, pinned + sha256-verified)
-        run: uv run python scripts/build_flet_qemu_wheel.py --out wheels
-
-      - name: Decode signing keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 --decode > kiri_keystore.jks
-
-      - name: Sync Python deps
-        run: uv sync --frozen --group dev
-
-      - name: Build AAB (Play bundle)
-        env:
-          PIP_FIND_LINKS: ${{ github.workspace }}/wheels
-          FLET_ANDROID_SIGNING_KEY_STORE: ${{ github.workspace }}/kiri_keystore.jks
-          FLET_ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          # Same upstream download flake as the APK job — clean retry, 3 attempts.
-          for attempt in 1 2 3; do
-            echo "== flet build aab — attempt $attempt"
-            if uv run flet build aab --yes -v \
-                --build-version ${{ env.BUILD_VERSION }} \
-                --build-number ${{ env.BUILD_NUMBER }}; then
-              exit 0
-            fi
-            echo "== attempt $attempt failed — cleaning and retrying"
-            uv run flet clean || true
-            sleep 15
-          done
-          exit 1
-
-      - name: Inspect the merged manifest (SDK levels + permissions)
-        run: |
-          set -euo pipefail
-          # The appbundle flow writes the app's merged manifest at a different
-          # path than the apk flow, and every Android plugin also emits one, so
-          # pick the app's own merged/packaged manifest explicitly.
-          app_intermediates=$(find build/flutter/build/app/intermediates -type f             -name "AndroidManifest.xml" 2>/dev/null | grep -m1 -E 'packaged_manifests|merged_manifests' || true)
-          if [ -n "$app_intermediates" ]; then
-            manifest=$app_intermediates
-          else
-            manifest=build/flutter/android/app/src/main/AndroidManifest.xml
-            echo "::warning::using the app's source manifest (no merged manifest found)"
-          fi
-          echo "manifest: $manifest"
-          admob=$(grep -o 'com.google.android.gms.ads.APPLICATION_ID' "$manifest" | head -1 || true)
-          echo "AdMob APPLICATION_ID declared: ${admob:-NO}"
-          target=$(grep -o 'android:targetSdkVersion="[0-9]*"' "$manifest" | grep -o '[0-9]*' | head -1 || true)
-          min=$(grep -o 'android:minSdkVersion="[0-9]*"' "$manifest" | grep -o '[0-9]*' | head -1 || true)
-          echo "targetSdkVersion=${target:-unknown} minSdkVersion=${min:-unknown}"
-          # Play requires API 36+ for new submissions (play-policy.md 2.1).
-          if [ -z "${target:-}" ] || [ "$target" -lt 36 ]; then
-            echo "::error::targetSdkVersion ${target:-unknown} < 36 (Play requires 36 for new apps)"
-            exit 1
-          fi
-
-          # Ours + the ones google_mobile_ads contributes (ACCESS_ADSERVICES_AD_ID
-          # is the SDK's advertising-id permission; the data-safety form declares
-          # it). Anything else — any install-related permission — fails the build.
-          perms=$(grep -o 'android:name="android.permission.[A-Z_0-9]*"' "$manifest" | sed 's/android:name="//;s/"//' | sort -u || true)
-          echo "Permissions found:"
-          echo "$perms"
-          for allowed in "android.permission.INTERNET" "android.permission.ACCESS_NETWORK_STATE"; do
-            case "$perms" in
-              *"$allowed"*) ;;
-              *) echo "::error::$allowed missing from the manifest"; exit 1;;
-            esac
-          done
-          # The ads SDK contributes the ACCESS_ADSERVICES_* advertising-id and
-          # attribution permissions (AD_ID / ATTRIBUTION, play-services); the
-          # data-safety form declares them. The build template's baseline carries
-          # WAKE_LOCK (flet's boot_screen keep-screen-on shim). FOREGROUND_SERVICE
-          # + FOREGROUND_SERVICE_SPECIAL_USE + POST_NOTIFICATIONS are for the
-          # Termux-style persistent notification (flet-notifications) that keeps
-          # Linux sessions alive in the background; that plugin's own manifest
-          # adds RECEIVE_BOOT_COMPLETED (restore scheduled notifications after
-          # reboot) and VIBRATE. RECORD_AUDIO is the display's microphone path
-          # (PulseAudio's sles-source module serves the mic to guest apps).
-          # Anything else, and above all any install permission, fails the build.
-          for perm in $perms; do
-            case "$perm" in
-              "android.permission.INTERNET"|"android.permission.ACCESS_NETWORK_STATE"|android.permission.ACCESS_ADSERVICES_*|"android.permission.FOREGROUND_SERVICE"|"android.permission.FOREGROUND_SERVICE_SPECIAL_USE"|"android.permission.WAKE_LOCK"|"android.permission.POST_NOTIFICATIONS"|"android.permission.RECEIVE_BOOT_COMPLETED"|"android.permission.VIBRATE"|"android.permission.RECORD_AUDIO") ;;
-              *) echo "::error::unexpected permission $perm (A-12: no install permissions)"; exit 1;;
-            esac
-          done
-          if [ -z "$admob" ]; then
-            echo "::error::com.google.android.gms.ads.APPLICATION_ID missing — flet-ads needs it or the app dies at launch"
-            exit 1
-          fi
-          if grep -q "REQUEST_INSTALL_PACKAGES" "$manifest"; then
-            echo "::error::REQUEST_INSTALL_PACKAGES present"
-            exit 1
-          fi
-          echo "manifest OK"
-
-      - name: Verify no development files in the bundle
-        run: |
-          set -euo pipefail
-          for artifact in build/aab/*.aab; do
-            echo "== $artifact"
-            unzip -q -o "$artifact" "base/assets/app/app.zip" -d /tmp/aab_check || true
-            if [ -f /tmp/aab_check/base/assets/app/app.zip ]; then
-              if unzip -l /tmp/aab_check/base/assets/app/app.zip | grep -qE 'pytest/|ruff/|uvicorn/|starlette/|fastapi/|docs/'; then
-                echo "::error::development-only files found in app.zip inside $artifact"
-                exit 1
-              fi
-            fi
-            rm -rf /tmp/aab_check
-          done
-
-      - name: Verify 16 KB page alignment (Google Play requirement)
-        run: uv run python scripts/check_elf_alignment.py build/aab/*.aab
-
-      - name: Write third-party sources bundle
-        run: uv run python scripts/generate_third_party_sources.py
-
-      - name: Upload AAB and Sources to Release
-        if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ needs.prepare-release.outputs.TAG_NAME }}
-          files: |
-            build/aab/*.aab
-            THIRD-PARTY-SOURCES.md
-

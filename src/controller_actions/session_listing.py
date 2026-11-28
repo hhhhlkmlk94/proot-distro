@@ -20,18 +20,18 @@ class SessionListingMixin:
         try:
             rows = await asyncio.to_thread(self.proot.active_sessions)
         except Exception as exc:
-            self.show_snack(f"could not list sessions: {_reason(exc)}")
+            self.show_snack(f"无法列出会话：{_reason(exc)}")
             return
         state.running_sessions = list(rows or [])
         if not rows:
-            self.show_snack("no running sessions")
+            self.show_snack("当前没有运行中的会话")
             return
         from components.ui import pill_dropdown
         from core import tokens
 
         signal = {"value": "TERM"}
         signal_pill = pill_dropdown(
-            "Signal",
+            "信号",
             ft.Icons.BOLT_ROUNDED,
             [
                 "TERM",
@@ -47,15 +47,15 @@ class SessionListingMixin:
             ],
             "TERM",
             lambda value: signal.update(value=value),
-            tooltip="Signal sent by Stop and Stop all",
+            tooltip="点击“停止”或“全部停止”时发送的进程信号",
         )
         # Upstream accepts any signal name/number — a free-text field keeps the
         # full surface reachable (e.g. numeric 9 or a rare name).
         from components.ui import house_field
 
         signal_custom = house_field(
-            label="Or a custom signal",
-            hint="name or number, e.g. 9 or USR1",
+            label="或自定义信号",
+            hint="信号名或编号，如 9 或 USR1",
             width=tokens.DIALOG_SIGNAL_WIDTH,
             text_size=tokens.FONT_XS,
             height=tokens.CONTROL_SM,
@@ -108,7 +108,7 @@ class SessionListingMixin:
                     trailing=ft.IconButton(
                         icon=ft.Icons.STOP_CIRCLE_ROUNDED,
                         icon_color=theme.warn(),
-                        tooltip="Stop this session",
+                        tooltip="停止此会话",
                         on_click=lambda _e, p=pid_val: _kill(p),
                     ),
                 )
@@ -117,7 +117,7 @@ class SessionListingMixin:
         self.page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(
-                    "Running processes",
+                    "运行中的进程",
                     size=tokens.FONT_LG,
                     weight=ft.FontWeight.BOLD,
                 ),
@@ -126,7 +126,7 @@ class SessionListingMixin:
                         ft.Row(
                             controls=[
                                 ft.Text(
-                                    f"{len(rows)} guest process(es), signal:",
+                                    f"共 {len(rows)} 个容器进程，信号：",
                                     size=tokens.FONT_XS,
                                     color=theme.text_dim(),
                                 ),
@@ -145,26 +145,24 @@ class SessionListingMixin:
                     scroll=ft.ScrollMode.AUTO,
                 ),
                 actions=[
-                    ft.TextButton("Stop all", on_click=_kill_all),
-                    ft.TextButton("Close", on_click=_close_dlg),
+                    ft.TextButton("全部停止", on_click=_kill_all),
+                    ft.TextButton("关闭", on_click=_close_dlg),
                 ],
             )
         )
 
     async def kill_all_sessions(self, signal: str | None = None) -> None:
-        await self.ad_service.show_interstitial()
         outcome = await asyncio.to_thread(self.proot.kill_session, None, True, signal)
         state.running_sessions = None
         self.show_snack(
-            "stopped all sessions" if outcome.ok else self.proot.friendly_job_error(outcome)
+            "已停止所有会话" if outcome.ok else self.proot.friendly_job_error(outcome)
         )
 
     async def kill_session(self, pid: str, signal: str | None = None) -> None:
-        await self.ad_service.show_interstitial()
         outcome = await asyncio.to_thread(self.proot.kill_session, str(pid), False, signal)
         state.running_sessions = None
         self.show_snack(
-            f"stopped session {pid}" if outcome.ok else self.proot.friendly_job_error(outcome)
+            f"已停止会话 {pid}" if outcome.ok else self.proot.friendly_job_error(outcome)
         )
 
     async def start_x_display(self, key: str) -> None:
@@ -176,12 +174,11 @@ class SessionListingMixin:
         entries = getattr(self.session_manager, "entries", {}) or {}
         entry = entries.get(key)
         if entry is None or getattr(entry, "session", None) is None:
-            self.show_snack("open a shell first")
+            self.show_snack("请先打开一个终端会话")
             return
         manager = getattr(self, "desk_manager", None)
         if manager is None:
             return
-        await self.ad_service.show_interstitial()
         container = entry.container
         settings = self._display_settings()
         try:
@@ -195,7 +192,7 @@ class SessionListingMixin:
                 resize_mode=str(settings.get("resize", "scale")),
             )
         except Exception as exc:
-            self.show_snack(f"X display failed: {_reason(exc)}")
+            self.show_snack(f"X 显示启动失败：{_reason(exc)}")
             return
         env = manager.guest_display_env(container)
         if env:
@@ -208,4 +205,4 @@ class SessionListingMixin:
                 entry.session.write(f"\x15. {GUEST_X11_DIR}/env\n".encode())
             except Exception as exc:
                 logger.debug("could not inject the display env into the shell: %s", exc)
-        self.show_snack(f"X display :{session.display} attached to this shell")
+        self.show_snack(f"已将 X 显示 :{session.display} 附加到当前 Shell")

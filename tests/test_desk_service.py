@@ -776,19 +776,19 @@ def test_container_card_has_exactly_three_inline_actions():
     src = (ROOT / "src" / "screens" / "container_card.py").read_text(encoding="utf-8")
     assert "btn_reset" not in src
     assert "btn_remove" not in src
-    assert '"Open shell"' in src
+    assert '"打开终端"' in src
     assert "FilledTonalButton(" in src
     # The display runs in the app — the card ALWAYS opens one (app-first).
-    assert '"Open display"' in src
+    assert '"打开显示"' in src
     assert '"Install display support"' not in src
 
 
 def test_container_menu_groups_destructive_actions_last():
     menu = (ROOT / "src" / "screens" / "container_dialogs" / "menu.py").read_text(encoding="utf-8")
-    assert '"Shell with options…"' in menu
+    assert '"带参数打开终端…"' in menu
     divider = menu.index("ft.PopupMenuItem(content=ft.Divider")
-    reset = menu.index('"Reset"')
-    remove = menu.index('"Remove"')
+    reset = menu.index('"重置"')
+    remove = menu.index('"移除"')
     assert divider < reset < remove
     src = module_text("screens/container_actions.py", "screens/container_dialogs")
     assert "theme.warn()" in src
@@ -797,13 +797,11 @@ def test_container_menu_groups_destructive_actions_last():
     assert "def ask_shell_options(" in src
 
 
-def test_files_banner_at_top_list_expands_to_edge():
-    """Owner ruling 2026-11-16: the banner sits at the TOP (like Terminal) so
-    the file list expands to the bottom edge. No card wrapper around the list."""
+def test_files_list_expands_to_edge_without_card_wrapper():
+    """No card wrapper around the list, and no ads."""
     src = (ROOT / "src" / "screens" / "files" / "__init__.py").read_text(encoding="utf-8")
-    banner = src.index("pooled_banner_ad(AD_SLOT_FILES")
-    file_list = src.index("file_list_content,")
-    assert banner < file_list
+    assert "pooled_banner_ad" not in src
+    assert "file_list_content," in src
     assert "card(file_list_content" not in src  # no card wrapper eating space
 
 
@@ -861,15 +859,15 @@ async def test_update_fgs_prefers_desktops_then_shells_then_stops(monkeypatch):
     sa.session_manager = type("M", (), {"entries": {"shell-a": object()}})()
     sa.desk_manager = _StubDesk(["debian:0"])
     await sa._update_fgs()
-    assert started[-1] == "Display running: debian:0"
+    assert started[-1] == "显示正在运行：debian:0"
 
     sa.desk_manager = _StubDesk(["debian:0", "debian:1", "alpine:0"])
     await sa._update_fgs()
-    assert started[-1] == "3 displays running: alpine:0, debian:0, debian:1"
+    assert started[-1] == "正在运行 3 个显示：alpine:0, debian:0, debian:1"
 
     sa.desk_manager = _StubDesk([])
     await sa._update_fgs()
-    assert started[-1] == "Linux session running: shell-a"
+    assert started[-1] == "Linux 会话运行中：shell-a"
 
     sa.session_manager = type("M", (), {"entries": {}})()
     await sa._update_fgs()
@@ -920,7 +918,7 @@ def test_terminal_view_is_keyed_by_session():
 def test_selector_has_a_new_shell_plus():
     src = (ROOT / "src" / "screens" / "session_selector_view.py").read_text(encoding="utf-8")
     assert (
-        'section_header(\n                        "Open shells",\n                        action=ft.IconButton('
+        'section_header(\n                        "已打开终端",\n                        action=ft.IconButton('
         in src
     )
 
@@ -929,7 +927,7 @@ def test_fab_has_copy_full_output_and_no_select_all():
     """Native select_all only reaches the rendered viewport on device — the
     option is removed (owner ruling); Copy Full Output strips escape noise."""
     src = (ROOT / "src" / "screens" / "terminal" / "menu.py").read_text(encoding="utf-8")
-    assert '"Copy Full Output"' in src
+    assert '"复制全部输出"' in src
     assert "entry.scrollback" in src
     assert "strip_ansi" in src
     assert '"Select All"' not in src
@@ -943,10 +941,10 @@ def test_display_tab_distros_first_presets_last():
     assert "st.app_presets" in src
     assert "st.detected_apps" in src
     assert "def _preset_options" in src and "def _display_card" in src
-    distros = src.index('_section("Distros"')
-    presets = src.index('_section("Presets"')
+    distros = src.index('_section("容器"')
+    presets = src.index('_section("应用预设"')
     assert distros < presets
-    assert '"Open display"' in src
+    assert '"打开显示"' in src
     assert "GUI application" not in src
     assert "Icons.ADD_ROUNDED" not in src
     assert 'st.display_status == "starting"' in src
@@ -956,7 +954,7 @@ def test_display_tab_running_section_is_mode_agnostic():
     """Running displays (a command OR a bare display) surface in ONE 'Running'
     section, never split by mode."""
     src = (ROOT / "src" / "screens" / "display_view.py").read_text(encoding="utf-8")
-    assert '_section("Running", None, session_rows(running' in src
+    assert '_section("正在运行", None, session_rows(running' in src
     assert '_section("Apps"' not in src
     assert '"Desktops"' not in src
 
@@ -964,13 +962,13 @@ def test_display_tab_running_section_is_mode_agnostic():
 def test_display_stop_is_reactive_with_stopping_spinner():
     """Stop presses refresh immediately: the manager fires on_sessions_changed
     on every transition, the controller bumps state.display_sessions_rev, and
-    the Display tab lists STOPPING sessions with a 'stopping…' spinner."""
+    the Display tab lists STOPPING sessions with a stopping spinner."""
     view_src = (ROOT / "src" / "screens" / "display_view.py").read_text(encoding="utf-8")
     rows_src = (ROOT / "src" / "screens" / "display_rows.py").read_text(encoding="utf-8")
     assert "manager.visible()" in view_src
     assert "st.display_sessions_rev" in view_src
     assert "DeskStatus.STOPPING" in rows_src
-    assert "stopping…" in rows_src
+    assert "正在停止…" in rows_src
     mgr_src = (ROOT / "src" / "services" / "desk_service" / "manager.py").read_text(
         encoding="utf-8"
     )
@@ -1009,7 +1007,7 @@ def test_mic_is_off_at_start_and_only_the_toolbar_requests_the_grant():
     # The toggle asks for the grant BEFORE flipping the module.
     mic_fn = ctl.split("async def set_display_mic")[1].split("async def stop_display")[0]
     assert "_ensure_mic_permission()" in mic_fn
-    assert "microphone permission denied" in mic_fn
+    assert "麦克风权限被拒绝" in mic_fn
 
 
 def test_xvnc_wheel_uses_underscore_android_platform_tags():
@@ -1055,24 +1053,21 @@ def test_stream_server_gates_the_page_and_the_websocket():
         encoding="utf-8"
     )
     assert 'request.query.get("code", "")' in src
-    assert "_CODE_PAGE" in src and "Display access" in src  # the sign-in form
+    assert "_CODE_PAGE" in src and "显示访问验证" in src  # the sign-in form
     assert "4401" in src
     assert "HTTPFound" in src  # `/` forwards to the upstream viewer
     assert "open_connection" in src  # the transparent RFB byte pump
     assert "send_bytes" in src
 
 
-def test_home_containers_before_install_with_one_banner():
-    """Owner ruling 2026-11-15: the container list comes FIRST, then one banner,
-    then the install/search area exactly as before. Search keeps its
-    empty-state banner; the search bar still has no leading icon."""
+def test_home_containers_before_install_without_ads():
+    """Container list comes FIRST, then install/search area, without banner ads."""
     src = (ROOT / "src" / "screens" / "distro" / "__init__.py").read_text(encoding="utf-8")
-    header = src.index('section_header("Containers")')
-    banner = src.index("pooled_banner_ad(AD_SLOT_CONTAINERS, page)")
-    install = src.index('section_header("Install" if mode == "install"')
-    assert header < banner < install
+    header = src.index('section_header("已安装容器")')
+    install = src.index('section_header("安装" if mode == "install"')
+    assert header < install
     assert '"containers-empty"' not in src
-    assert "AD_SLOT_SEARCH_EMPTY" in src
+    assert "pooled_banner_ad" not in src
     # Search bar: no leading icon; the trailing action is the mode icon.
     assert "bar_leading=" not in src
     assert "ft.Icons.SEARCH_ROUNDED," in src
@@ -1089,7 +1084,7 @@ def test_one_display_sheet_runs_commands_and_refreshes_presets():
     assert "methods.probe_apps" in src and "force" in src
     assert 'preset.get("container")' in src  # only this container's presets
     assert "def with_sandbox" in parts and "sandbox_checked" in parts
-    assert "no sandbox" in src
+    assert "无沙盒模式" in src
     assert "GESTURE_HINT" in src
     # NO mode switch, NO install tile, NO install-cell placeholder.
     assert "mode_pill" not in src and "mode_pill" not in parts
@@ -1127,7 +1122,7 @@ def test_launcher_is_one_sheet_with_every_shared_option():
     src = module_text("screens/display_launcher.py", "screens/display_sheets")
     assert '"App"' not in src  # no mode switch
     # The display number is a house pill (no Material Dropdown anywhere).
-    assert "pill_dropdown(" in src and '"Display"' in src
+    assert "pill_dropdown(" in src and '"显示器"' in src
     assert "MAX_DISPLAY_NUMBER" in src
     assert "def _options(" in src
     assert '"fix_low_ports"' in src and '"shared_home"' in src
@@ -1149,10 +1144,10 @@ def test_display_toolbar_has_terminal_not_paste_and_inline_output_panel():
 
 def test_settings_offer_the_real_knobs_and_portrait():
     src = module_text("screens/display_launcher.py", "screens/display_sheets")
-    assert '("portrait", "Portrait")' in src
+    assert '("portrait", "竖屏")' in src
     # RFB has no fps knob — quality + compression are the real knobs now.
     assert '"FPS"' not in src
-    assert '"Compression"' in src
+    assert '"压缩"' in src
 
 
 def test_naming_and_no_duplicate_single_app_entry():
@@ -1163,12 +1158,12 @@ def test_naming_and_no_duplicate_single_app_entry():
     card = (ROOT / "src" / "screens" / "container_card.py").read_text(encoding="utf-8")
     view = (ROOT / "src" / "screens" / "display_view.py").read_text(encoding="utf-8")
     assert '"Install a desktop' not in launcher
-    assert '"Open display"' in card
-    assert '"Distros"' in view and '"Presets"' in view
+    assert '"打开显示"' in card
+    assert '"容器"' in view and '"应用预设"' in view
     assert '"App"' not in launcher
     assert "Open an app on a new display" not in launcher
     assert launcher.count("build_command_cell(") == 1
-    assert "Save as preset…" in launcher
+    assert "保存为预设…" in launcher
 
 
 def test_cache_invalidation_on_remove_reset_rename():
@@ -1270,7 +1265,6 @@ async def test_start_x_display_injects_the_env_into_the_live_shell():
     controller.page = type("P", (), {"width": 800, "height": 600})()
     controller.session_manager = type("M", (), {"entries": {"debian": entry}})()
     controller.desk_manager = _Manager()
-    controller.ad_service = type("A", (), {"show_interstitial": staticmethod(_async_noop)})()
     snacks = []
     controller.show_snack = snacks.append
 
@@ -1282,4 +1276,4 @@ async def test_start_x_display_injects_the_env_into_the_live_shell():
     # old blind `export …; export …` line (which a busy shell could swallow).
     assert written.startswith(b"\x15. ")
     assert b"/tmp/x11/env" in written
-    assert snacks and "attached to this shell" in snacks[-1]
+    assert snacks and "附加到当前 Shell" in snacks[-1]

@@ -51,19 +51,16 @@ class DisplaySessionMixin:
         ) or any(
             s.status is desk_service.DeskStatus.STARTING for s in manager.for_container(container)
         ):
-            self.show_snack("a display is already starting. Wait a moment")
+            self.show_snack("已有显示会话正在启动，请稍候")
             return
-        await self.ad_service.show_interstitial()
         settings = self._display_settings()
         tunnel_enabled = bool(settings.get("tunnel"))
         if tunnel_enabled and not await self._guest_has_ssh(container):
-            self.show_snack(
-                "the tunnel needs ssh in the container. Install openssh-client in it first"
-            )
+            self.show_snack("公网隧道需要容器内安装 ssh，请先安装 openssh-client")
             tunnel_enabled = False
         state.display_error = ""
         state.display_status = "starting"
-        state.display_status_text = f"starting the X11 display in {container}…"
+        state.display_status_text = f"正在 {container} 中启动 X11 显示…"
         # Immediate, visible feedback wherever the user is (home, display, or
         # any tab) — the in-app snack, like the distro install flow.
         self.show_snack(state.display_status_text)
@@ -134,17 +131,17 @@ class DisplaySessionMixin:
             if state.display_status == "starting":
                 state.display_status = "error"
                 state.display_error = _reason(exc)
-                self.show_snack(f"display failed: {state.display_error}")
+                self.show_snack(f"显示启动失败：{state.display_error}")
             from core import shared_services
 
             self.page.run_task(
-                shared_services.announce, f"display failed in {container}", self.page
+                shared_services.announce, f"{container} 显示启动失败", self.page
             )
             logger.exception("display start failed for %s", container)
             return
         state.active_display = session.key
         state.display_status = "running"
-        state.display_status_text = f"X11 on :{session.display} ({session.mode})"
+        state.display_status_text = f"X11 运行于 :{session.display} ({session.mode})"
         state.display_url = session.url
         state.display_error = ""
         # Persist the settings that produced this session (prefs service).
@@ -174,23 +171,22 @@ class DisplaySessionMixin:
         if enabled:
             granted = await self._ensure_mic_permission()
             if not granted:
-                self.show_snack("microphone permission denied. Allow it to use the mic")
+                self.show_snack("麦克风权限被拒绝，请在系统设置中授权后再开启")
                 return
             await manager.set_mic(key, True)
             session = manager.get(key)
             alive = manager.pulse_server_alive()
             if session is not None and session.mic and alive:
-                self.show_snack("microphone on")
+                self.show_snack("麦克风已开启")
             else:
                 # Honest: the grant is there but the daemon did not come back
                 # with the mic module — do not claim success.
-                self.show_snack("microphone could not start. Check the display logs")
+                self.show_snack("麦克风启动失败，请查看显示日志")
             return
         await manager.set_mic(key, False)
-        self.show_snack("microphone off")
+        self.show_snack("麦克风已关闭")
 
     async def stop_display(self, key: str) -> None:
-        await self.ad_service.show_interstitial()
         await self.desk_manager.stop(key)
         if state.active_display == key:
             state.active_display = None
@@ -206,7 +202,7 @@ class DisplaySessionMixin:
         options, display number) — a bare start_display call would lose them."""
         session = self.desk_manager.get(key)
         if session is None:
-            self.show_snack("that display is gone")
+            self.show_snack("该显示会话已不存在")
             return
         await self.start_display(
             session.container,
@@ -221,7 +217,7 @@ class DisplaySessionMixin:
         released when the user navigated away."""
         session = self.desk_manager.get(key)
         if session is None or session.status is not desk_service.DeskStatus.RUNNING:
-            self.show_snack("that display is not running")
+            self.show_snack("该显示会话未在运行")
             return
         state.active_display = key
         self._wakelock(True)
@@ -257,7 +253,7 @@ class DisplaySessionMixin:
         page services mounted by shared_services."""
         session = self.desk_manager.get(key)
         if session is None or not session.url:
-            self.show_snack("the display is not running")
+            self.show_snack("该显示会话未在运行")
             return
         # The ONE app-wide instances (shared_services) — never a fresh
         # Service per click (each construction registers another instance).
@@ -284,7 +280,7 @@ class DisplaySessionMixin:
                     ft.IconButton(
                         icon=ft.Icons.COPY_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="Copy URL",
+                        tooltip="复制链接",
                         on_click=lambda _e, u=url: _copy(u),
                     ),
                 ],
@@ -292,7 +288,7 @@ class DisplaySessionMixin:
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             )
 
-        rows.append(_url_row("Local", session.url))
+        rows.append(_url_row("本机", session.url))
         if session.host == "0.0.0.0":  # noqa: S104 - LAN mode flag, no bind here
             from services.desk_service.manager import _local_ip
 
@@ -300,17 +296,16 @@ class DisplaySessionMixin:
             if ip:
                 # `/` gates the access code, so the shared URL must carry it —
                 # the whole point of the Share dialog is a copyable URL.
-                rows.append(_url_row("LAN", f"http://{ip}:{session.port}/?code={session.code}"))
+                rows.append(_url_row("局域网", f"http://{ip}:{session.port}/?code={session.code}"))
         if session.tunnel_url:
             url = session.tunnel_url
             if "?" not in url:
                 url = f"{url}?code={session.code}"
-            rows.append(_url_row("Tunnel", url))
+            rows.append(_url_row("隧道", url))
         elif session.tunnel:
             rows.append(
                 ft.Text(
-                    "the tunnel is still negotiating its URL… (it appears here and "
-                    "in the guest logs when ssh answers)",
+                    "隧道正在协商地址…（ssh 就绪后将在此处及访客日志中显示）",
                     size=tokens.FONT_XS,
                     color=theme.text_dim(),
                 )
@@ -318,7 +313,7 @@ class DisplaySessionMixin:
         rows.append(
             ft.Row(
                 controls=[
-                    ft.Text("Code", size=tokens.FONT_SM, color=theme.text_dim(), width=80),
+                    ft.Text("访问码", size=tokens.FONT_SM, color=theme.text_dim(), width=80),
                     ft.Text(
                         session.code,
                         size=tokens.FONT_MD,
@@ -330,7 +325,7 @@ class DisplaySessionMixin:
                     ft.IconButton(
                         icon=ft.Icons.COPY_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="Copy access code",
+                        tooltip="复制访问码",
                         on_click=lambda _e: _copy(session.code),
                     ),
                 ],
@@ -340,8 +335,7 @@ class DisplaySessionMixin:
         )
         rows.append(
             ft.Text(
-                "Any device opening a URL above must enter this access code on the "
-                "display's sign-in page. localhost.run's free URLs rotate after a few hours.",
+                "通过上述链接访问的设备需在显示登录页输入此访问码；localhost.run 免费地址会在数小时后轮换。",
                 size=tokens.FONT_XXS,
                 color=theme.text_dim(),
             )
@@ -354,7 +348,7 @@ class DisplaySessionMixin:
         if session.tunnel_url and share is not None:
             actions.append(
                 ft.TextButton(
-                    "Share…",
+                    "分享…",
                     on_click=lambda _e: (
                         self.page.pop_dialog(),
                         self.page.run_task(share.share_uri, session.tunnel_url),
@@ -364,16 +358,16 @@ class DisplaySessionMixin:
         else:
             rows.append(
                 ft.Text(
-                    "Turn on the public tunnel to get a shareable link.",
+                    "开启公网隧道后可生成用于外部系统分享的公开链接。",
                     size=tokens.FONT_XS,
                     color=theme.text_dim(),
                 )
             )
-        actions.append(ft.TextButton("Close", on_click=lambda _e: self.page.pop_dialog()))
+        actions.append(ft.TextButton("关闭", on_click=lambda _e: self.page.pop_dialog()))
         self.page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(
-                    f"Share display: {key}",
+                    f"分享显示：{key}",
                     size=tokens.FONT_LG,
                     weight=ft.FontWeight.BOLD,
                 ),

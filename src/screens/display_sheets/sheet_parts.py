@@ -85,29 +85,29 @@ def add_display_options(display_no: dict) -> list[ft.Control]:
 
     numbers = range(desk_manager.MAX_DISPLAY_NUMBER + 1)
     return [
-        ft.Text("Display options", size=tokens.FONT_XS, color=theme.text_dim()),
+        ft.Text("显示选项", size=tokens.FONT_XS, color=theme.text_dim()),
         ft.Row(
             controls=[
                 pill_dropdown(
-                    "Display",
+                    "显示器",
                     ft.Icons.TAG_ROUNDED,
                     [str(n) for n in numbers],
                     str(display_no["value"]),
                     lambda value: display_no.__setitem__("value", int(value or 0)),
-                    tooltip="Display number (:N), the key of this session",
+                    tooltip="显示器编号 (:N)，用于区分不同显示会话",
                     labels={str(n): f":{n}" for n in numbers},
                 ),
                 settings_pill(
                     "quality",
-                    "Quality",
+                    "画质",
                     ft.Icons.HIGH_QUALITY_ROUNDED,
                     (("50", "50"), ("70", "70"), ("85", "85"), ("95", "95")),
                 ),
                 settings_pill(
                     "compression",
-                    "Compression",
+                    "压缩",
                     ft.Icons.COMPRESS_ROUNDED,
-                    (("2", "Fast"), ("6", "Balanced"), ("9", "Smallest")),
+                    (("2", "快速"), ("6", "均衡"), ("9", "最小体积")),
                 ),
             ],
             spacing=tokens.SPACE_SM,
@@ -117,10 +117,10 @@ def add_display_options(display_no: dict) -> list[ft.Control]:
             controls=[
                 settings_pill(
                     "geometry",
-                    "Resolution",
+                    "分辨率",
                     ft.Icons.ASPECT_RATIO_ROUNDED,
                     (
-                        ("auto", "Match this phone"),
+                        ("auto", "匹配当前屏幕"),
                         ("1280x720", "1280 x 720"),
                         ("1600x900", "1600 x 900"),
                         ("1920x1080", "1920 x 1080"),
@@ -128,22 +128,22 @@ def add_display_options(display_no: dict) -> list[ft.Control]:
                 ),
                 settings_pill(
                     "resize",
-                    "Fit",
+                    "缩放适配",
                     ft.Icons.FIT_SCREEN_ROUNDED,
                     (
-                        ("scale", "Fit the whole desktop"),
-                        ("remote", "Remote resize"),
-                        ("off", "Actual size"),
+                        ("scale", "缩放适应屏幕"),
+                        ("remote", "远程自适应尺寸"),
+                        ("off", "原始尺寸"),
                     ),
                 ),
                 settings_pill(
                     "orientation",
-                    "Full screen",
+                    "全屏方向",
                     ft.Icons.SCREEN_LOCK_LANDSCAPE_ROUNDED,
                     (
-                        ("landscape", "Landscape"),
-                        ("portrait", "Portrait"),
-                        ("auto", "System"),
+                        ("landscape", "横屏"),
+                        ("portrait", "竖屏"),
+                        ("auto", "跟随系统"),
                     ),
                 ),
             ],
@@ -152,16 +152,14 @@ def add_display_options(display_no: dict) -> list[ft.Control]:
         ),
         ft.Row(
             controls=[
-                _switch_row("LAN: open to Wi-Fi devices", "lan", False),
-                _switch_row("Public tunnel: localhost.run", "tunnel", False),
+                _switch_row("局域网分享：开放给同一 Wi-Fi 设备", "lan", False),
+                _switch_row("公网隧道：localhost.run", "tunnel", False),
             ],
             spacing=tokens.SPACE_MD,
             wrap=True,
         ),
         ft.Text(
-            "LAN binds the server to the phone's Wi-Fi address; the tunnel "
-            "publishes a public *.lhr.life URL. Both are protected by the "
-            "access code. Share it only with your own devices.",
+            "局域网模式会将显示绑定到本机 Wi-Fi 地址；公网隧道则会生成 *.lhr.life 公网链接。两者均受访问码保护，请仅向自己的设备分享。",
             size=tokens.FONT_XXS,
             color=theme.text_dim(),
         ),
@@ -187,32 +185,31 @@ def run_as_block(fields: dict) -> ft.Control:
         )
 
     fields["user"] = house_field(
-        label="User (-u)",
+        label="用户 (-u)",
         hint="root",
         text_size=tokens.FONT_XS,
         dense=True,
     )
     return ft.ExpansionTile(
-        title=ft.Text("Run as / advanced", size=tokens.FONT_SM, weight=ft.FontWeight.W_600),
+        title=ft.Text("运行身份 / 高级参数", size=tokens.FONT_SM, weight=ft.FontWeight.W_600),
         subtitle=ft.Text(
-            "User, work dir, env, binds, hostname, kernel, emulator and isolation, "
-            "as proot-distro login flags applied to this display.",
+            "用户、工作目录、环境变量、挂载、主机名、内核、模拟器与隔离选项（等价于 proot-distro login 参数）。",
             size=tokens.FONT_XXS,
             color=theme.text_dim(),
         ),
         expanded=False,
         controls=[
             fields["user"],
-            _field("work_dir", "Work dir (-w)", "/root"),
-            _field("env", "Env (-e VAR=VALUE)", "one per line", multiline=True),
-            _field("bind", "Bind (-b HOST[:GUEST])", "one per line", multiline=True),
-            _field("hostname", "Hostname (--hostname)", "guest hostname"),
-            _field("kernel", "Kernel release (--kernel)", "uname -r string"),
-            _field("emulator", "Emulator (--emulator PATH)", "qemu-user path (foreign arch)"),
-            _toggle("shared_tmp", "Shared tmp"),
-            _toggle("shared_home", "Shared home"),
-            _toggle("isolated", "Isolated"),
-            _toggle("fix_low_ports", "Fix low ports"),
+            _field("work_dir", "工作目录 (-w)", "/root"),
+            _field("env", "环境变量 (-e VAR=VALUE)", "每行一条", multiline=True),
+            _field("bind", "目录挂载 (-b HOST[:GUEST])", "每行一条", multiline=True),
+            _field("hostname", "主机名 (--hostname)", "容器主机名"),
+            _field("kernel", "内核版本 (--kernel)", "uname -r 字符串"),
+            _field("emulator", "模拟器 (--emulator PATH)", "qemu-user 路径（跨架构容器）"),
+            _toggle("shared_tmp", "共享 tmp"),
+            _toggle("shared_home", "共享主目录"),
+            _toggle("isolated", "环境隔离"),
+            _toggle("fix_low_ports", "修复低端口"),
         ],
     )
 
@@ -225,10 +222,7 @@ def preset_row(
     sandbox_checked: bool = False,
     on_sandbox=None,
 ) -> ft.Control:
-    """One saved preset: tap to start it, dustbin to forget it.
-
-    A user-made preset starts with its sandbox checkbox UNCHECKED (it is the
-    user's own command, unlike a detected app), and can be toggled freely."""
+    """One saved preset: tap to start it, dustbin to forget it."""
     cmd = str(preset.get("cmd", ""))
     subtitle = ft.Text(
         with_sandbox(cmd, sandbox_checked),
@@ -256,16 +250,16 @@ def preset_row(
                 ft.Row(
                     controls=[
                         ft.Checkbox(
-                            label="no sandbox",
+                            label="无沙盒模式",
                             value=sandbox_checked,
                             scale=tokens.SWITCH_SCALE,
-                            tooltip="Add --no-sandbox for this app (Chromium and Electron need it)",
+                            tooltip="为此应用添加 --no-sandbox 参数（Chromium 和 Electron 应用需要）",
                             on_change=_toggle,
                         ),
                         ft.IconButton(
                             icon=ft.Icons.DELETE_OUTLINE_ROUNDED,
                             icon_size=tokens.ICON_SM,
-                            tooltip="Delete preset",
+                            tooltip="删除预设",
                             on_click=on_delete,
                         ),
                     ],
@@ -283,10 +277,10 @@ def preset_row(
 
 def new_preset_dialog(page: ft.Page, methods, container: str, default_cmd: str, on_saved) -> None:
     """The preset form: what to run, what to call it, and its own options."""
-    name_field = house_field(label="Display name", hint="e.g. My editor")
-    cmd_field = house_field(label="Command", hint="e.g. gvim ~/notes.txt", value=default_cmd)
-    work_field = house_field(label="Work dir (optional)", hint="/root")
-    env_field = house_field(label="Env (optional)", hint="one KEY=VALUE per line", multiline=True)
+    name_field = house_field(label="显示名称", hint="例如 我的编辑器")
+    cmd_field = house_field(label="启动命令", hint="例如 gvim ~/notes.txt", value=default_cmd)
+    work_field = house_field(label="工作目录（可选）", hint="/root")
+    env_field = house_field(label="环境变量（可选）", hint="每行一个 KEY=VALUE", multiline=True)
 
     async def _save(_ev=None) -> None:
         page.pop_dialog()
@@ -304,7 +298,7 @@ def new_preset_dialog(page: ft.Page, methods, container: str, default_cmd: str, 
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("New preset", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text("新建预设", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Column(
                 controls=[name_field, cmd_field, work_field, env_field],
                 spacing=tokens.SPACE_XS,
@@ -312,8 +306,8 @@ def new_preset_dialog(page: ft.Page, methods, container: str, default_cmd: str, 
                 width=min(tokens.DIALOG_WIDTH, 420),
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _ev: page.pop_dialog()),
-                ft.FilledButton("Save", on_click=lambda _ev: page.run_task(_save)),
+                ft.TextButton("取消", on_click=lambda _ev: page.pop_dialog()),
+                ft.FilledButton("保存", on_click=lambda _ev: page.run_task(_save)),
             ],
         )
     )

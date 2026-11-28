@@ -29,11 +29,11 @@ TAB_FILES = 3
 # Main features only: build/push lives under Settings -> Developer tools
 # (a Dockerfile tool is not one of the five things a phone user opens daily).
 _TABS = (
-    ("Home", ft.Icons.APPS),
-    ("Terminal", ft.Icons.TERMINAL),
-    ("Display", ft.Icons.DESKTOP_WINDOWS),
-    ("Files", ft.Icons.FOLDER_OUTLINED),
-    ("Settings", ft.Icons.SETTINGS),
+    ("首页", ft.Icons.APPS),
+    ("终端", ft.Icons.TERMINAL),
+    ("显示", ft.Icons.DESKTOP_WINDOWS),
+    ("文件", ft.Icons.FOLDER_OUTLINED),
+    ("设置", ft.Icons.SETTINGS),
 )
 
 
@@ -87,7 +87,7 @@ def AppShell() -> ft.Control:
                     ),
                     ft.Container(height=tokens.SPACE_MD),
                     ft.Text(
-                        st.startup_stage or "Starting…",
+                        st.startup_stage or "正在启动…",
                         size=tokens.FONT_XS,
                         color=theme.text_dim(),
                     ),
@@ -160,7 +160,7 @@ def AppShell() -> ft.Control:
                             color=theme.primary(),
                         ),
                         ft.Text(
-                            f"display running: {names}",
+                            f"显示正在运行：{names}",
                             size=tokens.FONT_SM,
                             color=theme.text(),
                             expand=True,

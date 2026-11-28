@@ -46,7 +46,7 @@ def binary_preview_card(name: str, mime: str, size: int) -> ft.Control:
                     color=theme.text_dim(),
                 ),
                 ft.Text(
-                    "Binary file, so there is no text preview. Run it, or open it in a display.",
+                    "二进制文件无法预览文本。可直接运行或在显示中打开。",
                     size=tokens.FONT_XXS,
                     color=theme.text_dim(),
                     text_align=ft.TextAlign.CENTER,
@@ -72,19 +72,19 @@ def build_empty_dir_view(on_upload) -> ft.Control:
                     color=ft.Colors.with_opacity(tokens.OPACITY_BORDER, theme.text_dim()),
                 ),
                 ft.Text(
-                    "Empty directory",
+                    "空目录",
                     size=tokens.FONT_MD,
                     color=theme.text(),
                     weight=ft.FontWeight.W_500,
                 ),
                 ft.Text(
-                    "No files or folders found in this location",
+                    "此位置暂无文件或文件夹",
                     size=tokens.FONT_XS,
                     color=theme.text_dim(),
                 ),
                 ft.Container(height=tokens.SPACE_XS),
                 ft.FilledButton(
-                    "Upload a file",
+                    "上传文件",
                     icon=ft.Icons.UPLOAD_ROUNDED,
                     on_click=on_upload,
                     style=ft.ButtonStyle(

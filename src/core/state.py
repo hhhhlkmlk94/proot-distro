@@ -147,11 +147,6 @@ class AppState:
     # First run: the onboarding deck shows until it is dismissed once.
     onboarding_done: bool = False
 
-    # Ads: the UMP consent verdict. BANNERS gate on it (their load must wait
-    # for consent); interstitials never do — they serve regardless (owner
-    # ruling), so an ad always shows for a major action.
-    can_request_ads: bool = False
-
     # Update feed (M5): the version chip flips when the feed is ahead.
     update_available: bool = False
     update_data: dict | None = None

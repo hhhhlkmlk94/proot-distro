@@ -153,7 +153,7 @@ def build_command_cell(
                 icon_size=tokens.ICON_MD,
                 icon_color=theme.ok(),
                 on_click=_fire_run,
-                tooltip=label or "Run",
+                tooltip=label or "运行",
             ),
             ft.Container(expand=True),
         ],
@@ -168,7 +168,7 @@ def build_command_cell(
                 icon_size=tokens.ICON_SM,
                 icon_color=theme.warn(),
                 on_click=_fire_stop,
-                tooltip="Stop",
+                tooltip="停止",
             ),
             ft.Container(expand=True),
         ],
@@ -190,7 +190,7 @@ def build_command_cell(
                 ft.Row(
                     controls=[
                         ft.Text(
-                            "OUTPUT",
+                            "输出",
                             size=tokens.FONT_XXS,
                             color=ft.Colors.with_opacity(tokens.OPACITY_DIM, theme.text()),
                             weight=ft.FontWeight.W_600,
@@ -200,7 +200,7 @@ def build_command_cell(
                                 ft.IconButton(
                                     ft.Icons.COPY_ALL_ROUNDED,
                                     icon_size=tokens.ICON_SM,
-                                    tooltip="Copy Output",
+                                    tooltip="复制输出",
                                     on_click=lambda _e: page.run_task(
                                         _copy_output, page, controller.output_text()
                                     ),
@@ -208,7 +208,7 @@ def build_command_cell(
                                 ft.IconButton(
                                     ft.Icons.CLEAR_ALL_ROUNDED,
                                     icon_size=tokens.ICON_SM,
-                                    tooltip="Clear Output",
+                                    tooltip="清空输出",
                                     on_click=lambda _e: controller.clear_output(),
                                 ),
                             ],
@@ -272,4 +272,4 @@ async def _copy_output(page: ft.Page, text: str) -> None:
     if clipboard is None:
         return
     await clipboard.set(text)
-    show_snack(page, "output copied")
+    show_snack(page, "已复制输出")

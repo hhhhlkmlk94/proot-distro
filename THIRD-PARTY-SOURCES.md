@@ -8,12 +8,12 @@ open-source software licenses, including the GNU General Public License (GPL).
 The complete machine-readable Corresponding Source for the GPL-licensed components
 (PRoot, TigerVNC's Xvnc, PulseAudio, QEMU, talloc and friends) and for this application
 is available at:
-https://github.com/Nwokike/proot-distro/tree/v1.2.1/
-and via GitHub Releases at: https://github.com/Nwokike/proot-distro/releases/latest
+https://github.com/hhhhlkmlk94/proot-distro/tree/v1.2.1/
+and via GitHub Releases at: https://github.com/hhhhlkmlk94/proot-distro/releases/latest
 
 This offer is valid for at least three (3) years from the date of release to any third
 party for no charge other than the cost of physically performing source distribution.
-To request source code via durable physical medium, contact: contact@nwokike.ng
+Source code and release archives are hosted at https://github.com/hhhhlkmlk94/proot-distro.
 
 ## Native Payloads (Packaged in flet-proot)
 
@@ -126,7 +126,6 @@ written offer above covers it:
 |---|---|---|
 | `proot-distro` | GPL-3.0-only | https://github.com/termux/proot-distro |
 | `flet` | Apache-2.0 | https://github.com/flet-dev/flet |
-| `flet-ads` | Apache-2.0 | https://github.com/flet-dev/flet |
 | `flet-terminal` | MIT | https://github.com/Nwokike/flet-terminal |
 | `flet-notifications` | Apache-2.0 | https://github.com/flet-dev/flet |
 | `flet-webview` | Apache-2.0 | https://github.com/flet-dev/flet |

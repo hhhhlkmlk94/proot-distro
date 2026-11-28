@@ -1,10 +1,4 @@
-"""Guest-default environment dialog — CollabShell's env editor, mirrored.
-
-Row shape (components/env_dialog.py there): masked VALUE with reveal, a caption
-line with Remove, a validation error, and Add row / Clear / Cancel / Save.
-Draft rows live on the page so Add/Remove reopen with every typed value intact
-(the frozen-controls rule forbids mutating a mounted dialog's column).
-"""
+"""Guest-default environment dialog."""
 
 from __future__ import annotations
 
@@ -26,8 +20,8 @@ def env_rows_summary() -> str:
     """The row's live value: how many defaults are set."""
     count = len(state.env_defaults or {})
     if not count:
-        return "No default variables"
-    return f"{count} variable{'s' if count != 1 else ''} set"
+        return "暂无默认变量"
+    return f"已设置 {count} 个变量"
 
 
 def open_env_dialog(page: ft.Page, methods=None) -> None:
@@ -46,9 +40,9 @@ def open_env_dialog(page: ft.Page, methods=None) -> None:
         open_env_dialog(page, methods)
 
     def _row(index: int, key: str, value: str) -> ft.Control:
-        key_field = house_field(label="KEY", value=key, expand=True)
+        key_field = house_field(label="变量名 (KEY)", value=key, expand=True)
         value_field = house_field(
-            label="VALUE", value=value, expand=True, password=True, can_reveal_password=True
+            label="值 (VALUE)", value=value, expand=True, password=True, can_reveal_password=True
         )
 
         def _store(_e=None) -> None:
@@ -73,13 +67,13 @@ def open_env_dialog(page: ft.Page, methods=None) -> None:
                 ft.Row(
                     controls=[
                         ft.Text(
-                            "Injected into every new shell and display",
+                            "将自动注入到新建的终端与显示会话中",
                             size=tokens.FONT_XXS,
                             color=theme.text_dim(),
                             italic=True,
                         ),
                         ft.Container(expand=True),
-                        ft.TextButton("Remove", on_click=_remove),
+                        ft.TextButton("删除", on_click=_remove),
                     ],
                     spacing=tokens.SPACE_SM,
                 ),
@@ -105,13 +99,11 @@ def open_env_dialog(page: ft.Page, methods=None) -> None:
             if not name and not value:
                 continue
             if "=" in name or not _ENV_KEY_RE.fullmatch(name):
-                # Report through the page snack (never mutate the open dialog).
                 from components.snack import show_snack
 
                 show_snack(
                     page,
-                    f"Invalid key {name!r}: letters, digits and _ only, "
-                    "and it cannot start with a digit.",
+                    f"无效的变量名 {name!r}：仅支持字母、数字和下划线，且不能以数字开头。",
                 )
                 return
             parsed[name] = value
@@ -130,20 +122,19 @@ def open_env_dialog(page: ft.Page, methods=None) -> None:
     page.show_dialog(
         ft.AlertDialog(
             modal=True,
-            title=ft.Text("Default environment", weight=ft.FontWeight.W_700),
+            title=ft.Text("默认环境变量", weight=ft.FontWeight.W_700),
             content=ft.Container(
                 content=ft.Column(
                     controls=[
                         ft.Text(
-                            "Injected into every shell and every app or display you "
-                            "launch. The display's own DISPLAY/XAUTHORITY always win.",
+                            "将在启动每个终端与图形显示时自动注入。DISPLAY/XAUTHORITY 等显示专用变量仍以显示引擎自动配置为准。",
                             size=tokens.FONT_XS,
                             color=theme.text_dim(),
                         ),
                         body
                         if body.controls
                         else ft.Text(
-                            "No default variables yet.",
+                            "暂无默认环境变量。",
                             size=tokens.FONT_XS,
                             color=theme.text_dim(),
                             italic=True,
@@ -155,11 +146,11 @@ def open_env_dialog(page: ft.Page, methods=None) -> None:
                 width=tokens.DIALOG_WIDTH,
             ),
             actions=[
-                ft.TextButton("Add row", on_click=_add),
-                ft.TextButton("Clear", on_click=_clear),
-                ft.TextButton("Cancel", on_click=_cancel),
+                ft.TextButton("添加一行", on_click=_add),
+                ft.TextButton("清空", on_click=_clear),
+                ft.TextButton("取消", on_click=_cancel),
                 ft.FilledButton(
-                    "Save",
+                    "保存",
                     on_click=_save,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)

@@ -41,18 +41,18 @@ def _confirm_close(page: ft.Page, methods, session_key: str, title: str = "") ->
     page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(
-                f"Close {title or session_key}?",
+                f"关闭 {title or session_key}？",
                 size=tokens.FONT_LG,
                 weight=ft.FontWeight.BOLD,
             ),
             content=ft.Text(
-                "The shell is terminated; unsaved work inside it is lost.",
+                "终端进程将会终止，未保存的工作将会丢失。",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _e: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _e: page.pop_dialog()),
                 ft.FilledButton(
-                    "Close",
+                    "关闭",
                     on_click=_yes,
                     style=ft.ButtonStyle(
                         shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL),

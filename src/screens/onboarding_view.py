@@ -97,28 +97,27 @@ def _build_slide_1() -> ft.Column:
     """Slide 1: Brand welcome and core capabilities."""
     return ft.Column(
         controls=[
-            build_brand_hero("Linux on Android, no root"),
+            build_brand_hero("在 Android 上免 Root 运行 Linux"),
             ft.Container(height=tokens.SPACE_MD),
             _feature_row(
                 ft.Icons.SECURITY_ROUNDED,
-                "Rootless Linux Containers",
-                "Run Debian, Ubuntu, or Alpine in an isolated userspace on your device.",
+                "免 Root Linux 容器",
+                "在设备上的隔离用户空间中直接运行 Debian、Ubuntu 或 Alpine。",
             ),
             _feature_row(
                 ft.Icons.TERMINAL_ROUNDED,
-                "Real Interactive Terminal",
-                "Native PTY shell with apt package manager, development tools, and extra keys.",
+                "原生交互式终端",
+                "完整 PTY 终端体验，支持包管理器、开发工具与扩展按键栏。",
             ),
             _feature_row(
                 ft.Icons.DESKTOP_WINDOWS_ROUNDED,
-                "Desktop & Apps (X11)",
-                "Run a full X11 desktop or one app, streamed in the app. X11 only: "
-                "Wayland-only apps cannot render yet.",
+                "桌面与图形应用 (X11)",
+                "直接运行完整 X11 桌面或单个图形应用（仅支持 X11，暂不支持纯 Wayland 应用）。",
             ),
             _feature_row(
                 ft.Icons.FOLDER_COPY_ROUNDED,
-                "Container Backup & Sync",
-                "Create tar snapshot backups, synchronize folders, and manage OCI images.",
+                "容器备份与同步",
+                "支持创建 tar 快照备份、同步目录以及管理本地 OCI 镜像。",
             ),
         ],
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -139,7 +138,7 @@ def _build_slide_2() -> ft.Column:
             ),
             ft.Container(height=tokens.SPACE_SM),
             ft.Text(
-                "How It Works",
+                "使用指南",
                 size=tokens.FONT_XL,
                 weight=ft.FontWeight.BOLD,
                 color=theme.text(),
@@ -148,25 +147,25 @@ def _build_slide_2() -> ft.Column:
             ft.Container(height=tokens.SPACE_MD),
             _onboarding_step_row(
                 "1",
-                "Choose a Distro",
-                "Select Debian, Ubuntu, Alpine or enter any public container image reference.",
+                "选择发行版",
+                "选用 Debian、Ubuntu、Alpine 或输入任意公开容器镜像地址。",
             ),
             ft.Container(height=tokens.SPACE_SM),
             _onboarding_step_row(
                 "2",
-                "One-Tap Download",
-                "Official layers are pulled directly from container registries to your device.",
+                "一键下载安装",
+                "从镜像仓库直接拉取官方层到本机私有目录。",
             ),
             ft.Container(height=tokens.SPACE_SM),
             _onboarding_step_row(
                 "3",
-                "Launch",
-                "Open a shell for a terminal, or a display for one app or a full X11 desktop.",
+                "立即启动",
+                "打开终端进入命令行，或打开显示运行单个应用 / 完整 X11 桌面。",
             ),
             ft.Container(height=tokens.SPACE_LG),
             ft.Container(
                 content=ft.Text(
-                    "Tip: You can run multiple containers concurrently and switch between them seamlessly.",
+                    "提示：支持同时运行多个容器，并可随时在会话与显示器之间切换。",
                     size=tokens.FONT_XS,
                     color=theme.text_dim(),
                     text_align=ft.TextAlign.CENTER,
@@ -194,7 +193,7 @@ def _build_slide_3() -> ft.Column:
             ),
             ft.Container(height=tokens.SPACE_SM),
             ft.Text(
-                "Private & Local Sandbox",
+                "隐私安全 · 本地沙盒",
                 size=tokens.FONT_XL,
                 weight=ft.FontWeight.BOLD,
                 color=theme.text(),
@@ -202,7 +201,7 @@ def _build_slide_3() -> ft.Column:
             ),
             ft.Container(height=tokens.SPACE_SM),
             ft.Text(
-                "All container data, installed packages, and terminal sessions stay strictly on your device.",
+                "所有容器数据、已安装软件包和终端会话均严格保存在您的本机设备中。",
                 size=tokens.FONT_SM,
                 color=theme.text_dim(),
                 text_align=ft.TextAlign.CENTER,
@@ -217,7 +216,7 @@ def _build_slide_3() -> ft.Column:
                             color=theme.ok(),
                         ),
                         ft.Text(
-                            "Your files and sessions stay on this device",
+                            "您的文件与会话始终留在本机",
                             size=tokens.FONT_SM,
                             weight=ft.FontWeight.W_600,
                             color=theme.text(),
@@ -232,9 +231,7 @@ def _build_slide_3() -> ft.Column:
             ),
             ft.Container(height=tokens.SPACE_LG),
             ft.Text(
-                "No registration or accounts required. PRoot translates system calls in "
-                "user-space without root. Ads, the update check and image pulls are the "
-                "only network calls.",
+                "无需注册或登录账号。PRoot 在用户空间免 Root 转换系统调用；除镜像拉取与更新检查外无额外联网。",
                 size=tokens.FONT_XS,
                 color=theme.text_dim(),
                 text_align=ft.TextAlign.CENTER,
@@ -303,7 +300,7 @@ def OnboardingView() -> ft.Control:
         content=ft.Row(
             controls=[
                 ft.TextButton(
-                    "Back",
+                    "上一步",
                     on_click=_back,
                     visible=slide_index > 0,
                 ),
@@ -316,12 +313,12 @@ def OnboardingView() -> ft.Control:
                         # The Help sheet is the canonical reference — first-run
                         # users get a shortcut to it right where they finish.
                         ft.TextButton(
-                            "Help",
+                            "帮助",
                             on_click=_open_help,
                             visible=is_last,
                         ),
                         ft.FilledButton(
-                            "Get Started" if is_last else "Next",
+                            "开始使用" if is_last else "下一步",
                             on_click=_next,
                             style=ft.ButtonStyle(
                                 shape=ft.RoundedRectangleBorder(radius=tokens.RADIUS_PILL)
@@ -352,7 +349,7 @@ def OnboardingView() -> ft.Control:
                         content=ft.Row(
                             controls=[
                                 ft.Container(expand=True),
-                                ft.TextButton("Skip", on_click=_skip, visible=not is_last),
+                                ft.TextButton("跳过", on_click=_skip, visible=not is_last),
                             ]
                         ),
                         padding=ft.Padding(tokens.SPACE_SM, 0, tokens.SPACE_MD, 0),

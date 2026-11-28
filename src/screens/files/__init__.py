@@ -12,11 +12,10 @@ import logging
 import flet as ft
 
 from components import containers_required_empty_state
-from components.banner_ad import pooled_banner_ad
 from components.file_item import build_file_item
 from components.ui import search_field
 from core import theme, tokens
-from core.constants import AD_SLOT_FILES, AD_SLOT_FILES_EMPTY, GUEST_HOME
+from core.constants import GUEST_HOME
 from core.state import state
 from screens.files.components import (
     build_breadcrumbs,
@@ -86,7 +85,7 @@ def FilesView(
                 set_current_path(target)
             except Exception as exc:
                 logger.warning("Directory scan failed: %s", exc)
-                set_error_msg(f"Could not open {target}: {exc}")
+                set_error_msg(f"无法打开 {target}：{exc}")
                 set_listing([])
             finally:
                 set_is_loading(False)
@@ -118,9 +117,7 @@ def FilesView(
             set_selection_mode(True)
 
     if not installed:
-        # The one shared no-container empty state (banner included) — also
-        # used by the Terminal tab; never hardcoded separately.
-        return containers_required_empty_state(page, ad_slot=AD_SLOT_FILES_EMPTY)
+        return containers_required_empty_state(page)
 
     # No container open yet — the picker, mirroring the Terminal tab: each
     # installed container is a card you select to open its filesystem.
@@ -182,13 +179,13 @@ def FilesView(
             ft.IconButton(
                 icon=ft.Icons.ARROW_BACK_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="All containers",
+                tooltip="所有容器",
                 on_click=lambda _e: set_selected_container(""),
             ),
             ft.IconButton(
                 icon=ft.Icons.ARROW_UPWARD_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="Go Up One Directory",
+                tooltip="返回上级目录",
                 disabled=parent_path(current_path) is None,
                 on_click=_go_up,
             ),
@@ -207,7 +204,7 @@ def FilesView(
             content=ft.Row(
                 controls=[
                     ft.Text(
-                        f"{len(selected_items)} selected",
+                        f"已选择 {len(selected_items)} 项",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.W_600,
                         color=theme.primary(),
@@ -216,7 +213,7 @@ def FilesView(
                     ft.IconButton(
                         icon=ft.Icons.DOWNLOAD_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="Download Selected",
+                        tooltip="下载选中项",
                         on_click=lambda _e: page.run_task(
                             handle_download,
                             page,
@@ -231,7 +228,7 @@ def FilesView(
                         icon=ft.Icons.DELETE_OUTLINE_ROUNDED,
                         icon_size=tokens.ICON_MD,
                         icon_color=theme.warn(),
-                        tooltip="Delete Selected",
+                        tooltip="删除选中项",
                         on_click=lambda e: open_delete_dialog(
                             page,
                             selected_container,
@@ -245,7 +242,7 @@ def FilesView(
                     ft.IconButton(
                         icon=ft.Icons.CLOSE_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="Cancel Selection",
+                        tooltip="取消选择",
                         on_click=lambda _e: (set_selected_items(set()), set_selection_mode(False)),
                     ),
                 ],
@@ -262,7 +259,7 @@ def FilesView(
                     ft.IconButton(
                         icon=ft.Icons.CREATE_NEW_FOLDER_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="New Folder",
+                        tooltip="新建文件夹",
                         on_click=lambda e: open_new_folder_dialog(
                             page, selected_container, current_path, _load_dir, e
                         ),
@@ -270,7 +267,7 @@ def FilesView(
                     ft.IconButton(
                         icon=ft.Icons.UPLOAD_FILE_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="Upload File",
+                        tooltip="上传文件",
                         on_click=lambda _e: page.run_task(
                             handle_upload, page, selected_container, current_path, _load_dir
                         ),
@@ -278,7 +275,7 @@ def FilesView(
                     ft.IconButton(
                         icon=ft.Icons.IMAGE_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="Paste image from the clipboard",
+                        tooltip="从剪贴板粘贴图片",
                         on_click=lambda _e: page.run_task(
                             handle_paste_image, page, selected_container, current_path, _load_dir
                         ),
@@ -286,13 +283,13 @@ def FilesView(
                     ft.IconButton(
                         icon=ft.Icons.CHECKLIST_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="Select Items",
+                        tooltip="多选",
                         on_click=lambda _e: set_selection_mode(True),
                     ),
                     ft.IconButton(
                         icon=ft.Icons.REFRESH_ROUNDED,
                         icon_size=tokens.ICON_MD,
-                        tooltip="Refresh Directory",
+                        tooltip="刷新目录",
                         on_click=lambda _e: _load_dir(),
                     ),
                 ],
@@ -309,7 +306,7 @@ def FilesView(
             content=ft.Row(
                 controls=[
                     ft.ProgressRing(width=tokens.PROGRESS_RING_LG, height=tokens.PROGRESS_RING_LG),
-                    ft.Text("Scanning directory…", size=tokens.FONT_SM, color=theme.text_dim()),
+                    ft.Text("正在扫描目录…", size=tokens.FONT_SM, color=theme.text_dim()),
                 ],
                 alignment=ft.MainAxisAlignment.CENTER,
                 spacing=tokens.SPACE_MD,
@@ -361,7 +358,7 @@ def FilesView(
         )
 
     filter_field = search_field(
-        hint="Filter this folder",
+        hint="筛选当前目录",
         value=filter_text,
         expand=False,
         on_change=lambda e: set_filter_text((e.control.value or "").strip().lower()),
@@ -369,11 +366,6 @@ def FilesView(
 
     return ft.Column(
         controls=[
-            # Banner at the TOP (like Terminal) so the file list expands to the
-            # bottom edge — the owner's ruling: "the space to show the current
-            # files and folders can expand to the edge of the screen". No
-            # nav-bar clearance here: the app shell already owns that below.
-            pooled_banner_ad(AD_SLOT_FILES, page),
             ft.Row(controls=container_chips, scroll=ft.ScrollMode.AUTO, spacing=tokens.SPACE_SM),
             nav_row,
             action_bar,

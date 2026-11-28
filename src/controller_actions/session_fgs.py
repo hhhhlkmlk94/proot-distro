@@ -61,7 +61,7 @@ class SessionFgsMixin:
                 service_types=[AndroidForegroundServiceType.SPECIAL_USE],
                 # Termux-style: the persistent notification carries an Exit
                 # action that tears down sessions + FGS and closes the app.
-                actions=[NotificationAction(id=NOTIFICATION_ACTION_EXIT, title="Exit")],
+                actions=[NotificationAction(id=NOTIFICATION_ACTION_EXIT, title="退出")],
                 options=self._session_notification_options(),
             )
             self._fgs_active = True
@@ -105,17 +105,17 @@ class SessionFgsMixin:
         if displays:
             names = ", ".join(sorted(s.key for s in displays))
             label = (
-                f"Display running: {names}"
+                f"显示正在运行：{names}"
                 if len(displays) == 1
-                else f"{len(displays)} displays running: {names}"
+                else f"正在运行 {len(displays)} 个显示：{names}"
             )
             await self._start_fgs(label)
         elif shells:
             names = ", ".join(sorted(shells))
             label = (
-                f"Linux session running: {names}"
+                f"Linux 会话运行中：{names}"
                 if len(shells) == 1
-                else f"{len(shells)} Linux sessions running: {names}"
+                else f"正在运行 {len(shells)} 个 Linux 会话：{names}"
             )
             await self._start_fgs(label)
         else:
@@ -147,7 +147,7 @@ class SessionFgsMixin:
             enabled = await notifications.are_notifications_enabled()
             state.notifications_enabled = bool(enabled)
             if enabled:
-                self.show_snack("notifications are enabled")
+                self.show_snack("通知权限已开启")
             else:
                 await notifications.open_settings()
         except Exception as exc:

@@ -56,7 +56,7 @@ def DesktopView(session) -> ft.Control:
     def _viewer_mount():
         if controller is not None and not getattr(controller, "_gesture_hint_shown", False):
             controller._gesture_hint_shown = True
-            methods.show_snack("One finger drags the mouse. Two fingers scroll.")
+            methods.show_snack("单指拖动移动鼠标，双指滑动滚动页面。")
 
     ft.use_effect(_viewer_mount, [])
 
@@ -71,17 +71,17 @@ def DesktopView(session) -> ft.Control:
                 ft.ProgressRing(
                     width=36, height=36, stroke_width=tokens.PROGRESS_RING_STROKE_THICK
                 ),
-                ft.Text(st.display_status_text or "Starting display…", size=tokens.FONT_MD),
+                ft.Text(st.display_status_text or "正在启动显示…", size=tokens.FONT_MD),
                 ft.Row(
                     controls=[
                         ft.TextButton(
-                            "Show logs",
+                            "查看日志",
                             on_click=lambda _e: page.run_task(
                                 methods.show_display_logs, session.key
                             ),
                         ),
                         ft.TextButton(
-                            "Cancel",
+                            "取消",
                             on_click=lambda _e: page.run_task(methods.stop_display, session.key),
                         ),
                     ],
@@ -101,12 +101,12 @@ def DesktopView(session) -> ft.Control:
             controls=[
                 ft.Icon(ft.Icons.ERROR_OUTLINE, size=48, color=theme.warn()),
                 ft.Text(
-                    session.error or st.display_error or "The display could not start.",
+                    session.error or st.display_error or "无法启动显示会话。",
                     size=tokens.FONT_MD,
                 ),
                 ft.Container(
                     content=ft.Text(
-                        tail or "(no logs)",
+                        tail or "（暂无日志）",
                         font_family=tokens.MONO_FONT,
                         size=tokens.FONT_XXS,
                         color=theme.text_dim(),
@@ -118,17 +118,17 @@ def DesktopView(session) -> ft.Control:
                 ft.Row(
                     controls=[
                         ft.FilledButton(
-                            "Retry",
+                            "重试",
                             on_click=lambda _e: page.run_task(methods.retry_display, session.key),
                         ),
                         ft.TextButton(
-                            "Show logs",
+                            "查看日志",
                             on_click=lambda _e: page.run_task(
                                 methods.show_display_logs, session.key
                             ),
                         ),
                         ft.TextButton(
-                            "Back",
+                            "返回",
                             on_click=lambda _e: page.run_task(methods.leave_display),
                         ),
                     ],
@@ -175,7 +175,7 @@ def DesktopView(session) -> ft.Control:
             ft.IconButton(
                 icon=ft.Icons.ARROW_BACK_ROUNDED,
                 icon_size=tokens.ICON_MD,
-                tooltip="Back (the display keeps running in the background)",
+                tooltip="返回（显示会话将继续在后台运行）",
                 on_click=lambda _e: page.run_task(methods.leave_display),
             ),
             ft.Text(
@@ -191,16 +191,16 @@ def DesktopView(session) -> ft.Control:
             ft.IconButton(
                 icon=ft.Icons.TERMINAL_ROUNDED,
                 icon_size=tokens.ICON_MD,
-                tooltip="Open a terminal for this container",
+                tooltip="打开此容器的终端",
                 on_click=lambda _e: page.run_task(_open_terminal),
             ),
             ft.IconButton(
                 icon=ft.Icons.MIC_OFF_ROUNDED if not session.mic else ft.Icons.MIC_ROUNDED,
                 icon_size=tokens.ICON_MD,
                 icon_color=theme.ok() if session.mic else theme.text_dim(),
-                tooltip="Microphone on (tap to turn off)"
+                tooltip="麦克风已开启（点击关闭）"
                 if session.mic
-                else "Microphone off (tap to turn on)",
+                else "麦克风已关闭（点击开启）",
                 on_click=lambda _e: page.run_task(
                     methods.set_display_mic, session.key, not session.mic
                 ),
@@ -210,7 +210,7 @@ def DesktopView(session) -> ft.Control:
                 if st.display_fullscreen
                 else ft.Icons.FULLSCREEN_ROUNDED,
                 icon_size=tokens.ICON_MD,
-                tooltip="Exit full screen" if st.display_fullscreen else "Full screen",
+                tooltip="退出全屏" if st.display_fullscreen else "全屏显示",
                 on_click=lambda _e: page.run_task(
                     methods.set_display_fullscreen, not st.display_fullscreen
                 ),
@@ -220,23 +220,23 @@ def DesktopView(session) -> ft.Control:
                 icon_size=tokens.ICON_MD,
                 items=[
                     ft.PopupMenuItem(
-                        content=ft.Text("Reload"),
+                        content=ft.Text("重新加载"),
                         on_click=lambda _e: page.run_task(_reload),
                     ),
                     ft.PopupMenuItem(
-                        content=ft.Text("Share"),
+                        content=ft.Text("分享"),
                         on_click=lambda _e: page.run_task(methods.share_display, session.key),
                     ),
                     ft.PopupMenuItem(
-                        content=ft.Text("Logs"),
+                        content=ft.Text("日志"),
                         on_click=lambda _e: page.run_task(methods.show_display_logs, session.key),
                     ),
                     ft.PopupMenuItem(
-                        content=ft.Text("Help"),
+                        content=ft.Text("帮助"),
                         on_click=lambda _e: show_help_sheet(page, methods),
                     ),
                     ft.PopupMenuItem(
-                        content=ft.Text("Stop"),
+                        content=ft.Text("停止"),
                         on_click=lambda _e: page.run_task(methods.stop_display, session.key),
                     ),
                 ],
@@ -271,7 +271,7 @@ def DesktopView(session) -> ft.Control:
     else:
         surface = ft.Container(
             content=ft.Text(
-                "Display view needs Android (flet-webview renders only on Android/iOS/macOS).",
+                "显示视图仅支持 Android 端（flet-webview 仅在 Android/iOS/macOS 上渲染）。",
                 size=tokens.FONT_SM,
                 color=theme.text_dim(),
             ),
@@ -279,11 +279,7 @@ def DesktopView(session) -> ft.Control:
             expand=True,
         )
 
-    # ── inline output panel: the guest log, one tap to expand/collapse ──────
-    # A slim bar stays visible with the last line as a preview; expanding
-    # streams the full log (CollabShell notebook pattern — a fresh list each
-    # render, scroll position under the user's control).
-    last_line = log_lines[-1] if log_lines else "no output yet"
+    last_line = log_lines[-1] if log_lines else "暂无输出"
 
     async def _copy_log() -> None:
         if clipboard is None:
@@ -301,7 +297,7 @@ def DesktopView(session) -> ft.Control:
                             color=theme.primary(),
                         ),
                         ft.Text(
-                            "output",
+                            "输出",
                             size=tokens.FONT_SM,
                             weight=ft.FontWeight.W_600,
                             color=theme.text(),
@@ -319,13 +315,13 @@ def DesktopView(session) -> ft.Control:
                             if log_open
                             else ft.Icons.EXPAND_MORE_ROUNDED,
                             icon_size=tokens.ICON_SM,
-                            tooltip="Collapse output" if log_open else "Expand output",
+                            tooltip="收起输出" if log_open else "展开输出",
                             on_click=lambda _e: set_log_open(not log_open),
                         ),
                         ft.IconButton(
                             ft.Icons.COPY_ALL_ROUNDED,
                             icon_size=tokens.ICON_SM,
-                            tooltip="Copy output",
+                            tooltip="复制输出",
                             on_click=lambda _e: page.run_task(_copy_log),
                         ),
                     ],
@@ -374,7 +370,7 @@ def DesktopView(session) -> ft.Control:
     # over the screen or intercept touches to the viewer.
     exit_fab = ft.FloatingActionButton(
         content=ft.Icon(ft.Icons.FULLSCREEN_EXIT_ROUNDED, size=tokens.ICON_LG),
-        tooltip="Exit full screen",
+        tooltip="退出全屏",
         on_click=lambda _e: page.run_task(methods.set_display_fullscreen, False),
     )
     return ft.Stack(

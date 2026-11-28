@@ -102,7 +102,7 @@ def test_shell_options_reject_an_unknown_user_and_accept_real_ones():
 
     error = option_error("alpine", users, {"user": "kiri"})
     assert error is not None
-    assert "no user 'kiri' in alpine" in error
+    assert "容器 alpine 中不存在用户 'kiri'" in error
     assert "root" in error and "app" in error
 
     assert option_error("alpine", users, {"user": "root"}) is None
@@ -121,19 +121,19 @@ def test_shell_options_validate_workdir_binds_and_emulator(tmp_path):
     users = proot_service.container_users("alpine")
 
     assert option_error("alpine", users, {"user": "root", "work_dir": "/srv"}) is None
-    assert "does not exist" in option_error("alpine", users, {"user": "root", "work_dir": "/nope"})
+    assert "不存在工作目录" in option_error("alpine", users, {"user": "root", "work_dir": "/nope"})
 
     host_dir = tmp_path / "shared"
     host_dir.mkdir()
     assert option_error("alpine", users, {"bind_text": f"{host_dir}:/mnt"}) is None
-    assert "does not exist on this device" in option_error(
+    assert "设备宿主机路径不存在" in option_error(
         "alpine", users, {"bind_text": str(tmp_path / "missing")}
     )
     assert "bad env line" in option_error("alpine", users, {"env_text": "NO_EQUALS"})
 
     fake_emu = tmp_path / "qemu"
     fake_emu.write_text("#!/bin/sh\n")
-    assert "not an executable file" in option_error("alpine", users, {"emulator": str(fake_emu)})
+    assert "不是可执行文件" in option_error("alpine", users, {"emulator": str(fake_emu)})
     os.chmod(fake_emu, 0o755)
     assert option_error("alpine", users, {"emulator": str(fake_emu)}) is None
 
@@ -142,11 +142,11 @@ def test_env_summary_counts_saved_defaults():
     from screens.settings.env_dialog import env_rows_summary
 
     state.env_defaults = None
-    assert env_rows_summary() == "No default variables"
+    assert env_rows_summary() == "暂无默认变量"
     state.env_defaults = {"FOO": "1"}
-    assert env_rows_summary() == "1 variable set"
+    assert env_rows_summary() == "已设置 1 个变量"
     state.env_defaults = {"FOO": "1", "BAR": "2"}
-    assert env_rows_summary() == "2 variables set"
+    assert env_rows_summary() == "已设置 2 个变量"
 
 
 def test_no_text_field_inside_a_wrapping_row():
