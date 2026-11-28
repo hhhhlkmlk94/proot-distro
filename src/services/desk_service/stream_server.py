@@ -158,7 +158,7 @@ class DisplayStreamServer:
         code = request.query.get("code", "")
         if code == self.code:
             raise web.HTTPFound(f"{self.viewer_path()}?{self.viewer_query()}")
-        error = '<p style="color:#F38BA8">That code is not correct. Try again.</p>' if code else ""
+        error = '<p style="color:#F38BA8">访问码不正确，请重试。</p>' if code else ""
         return web.Response(
             text=_CODE_PAGE.replace("__ERROR__", error),
             content_type="text/html",

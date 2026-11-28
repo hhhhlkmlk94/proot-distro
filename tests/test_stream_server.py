@@ -59,10 +59,10 @@ async def test_index_gates_then_forwards_to_the_upstream_viewer(client):
         # usable by typing the code (device 2026-11-17).
         assert response.status == 200
         body = await response.read()
-        assert b"Display access" in body
+        assert "显示访问验证".encode() in body
         assert b'name="code"' in body
     wrong = await client.get("/", params={"code": "XXXXXX"}, allow_redirects=False)
-    assert b"not correct" in await wrong.read()
+    assert "访问码不正确".encode() in await wrong.read()
 
 
 async def test_upstream_viewer_is_served_verbatim_with_no_cache(client):

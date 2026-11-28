@@ -147,7 +147,7 @@ def test_desktop_install_surfaces_are_gone():
     sheet_dir = ROOT / "src" / "screens" / "display_sheets"
     launcher = (sheet_dir / "launcher_sheet.py").read_text(encoding="utf-8")
     assert "Install a desktop" not in launcher
-    assert "startxfce4" not in launcher or "command to run" in launcher
+    assert "startxfce4" not in launcher or "要在此独立显示器中运行的命令" in launcher
     parts = (sheet_dir / "sheet_parts.py").read_text(encoding="utf-8")
     assert "install_cell_placeholder" not in parts
     assert "def mode_pill" not in parts
@@ -759,7 +759,7 @@ def test_desktop_view_adds_no_viewer_js_bridges():
     ):
         assert gone not in src, gone
     # The toolbar keeps the app-level actions.
-    for kept in ("Reload", "Share", "Logs", "Stop", "FULLSCREEN"):
+    for kept in ("重新加载", "分享", "日志", "停止", "FULLSCREEN"):
         assert kept in src
     # Upstream's page carries the mobile keyboard mechanism we rely on.
     ui = (ROOT / "src" / "services" / "desk_service" / "novnc" / "app" / "ui.js").read_text(
