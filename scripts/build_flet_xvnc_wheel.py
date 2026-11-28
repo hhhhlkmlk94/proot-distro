@@ -154,8 +154,8 @@ _PINNED_SOURCES = {
                 "3e46721f2fbb10d5f53a45b99e2549d18a34ca3751aa4b704b3404fcdea5f8e7",
             ),
             "libgnutls": (
-                "pool/main/libg/libgnutls/libgnutls_3.8.13-1_aarch64.deb",
-                "eb12f2cf82923caf288edd99bc4c19a9dd0cf1de4a03855ff4457a1bbdae146d",
+                "pool/main/libg/libgnutls/libgnutls_3.8.14_aarch64.deb",
+                "bbbf782408c4e006fab1267e75ad1f1380ecffba1075c830362566b2a6dd77f5",
             ),
             "libnettle": (
                 "pool/main/libn/libnettle/libnettle_4.0+really3.10.2_aarch64.deb",
@@ -174,8 +174,8 @@ _PINNED_SOURCES = {
                 "364b8c82ff68f8513930e5d413459fb7c52eccc7ba75a97a8c5a38760eee8d33",
             ),
             "libxfont2": (
-                "pool/main/libx/libxfont2/libxfont2_2.0.9_aarch64.deb",
-                "1bd623392cff4dc3fda461e31e9b5f98e7fdf5f51ad9199d2dcdf8feb3e615e2",
+                "pool/main/libx/libxfont2/libxfont2_2.0.10_aarch64.deb",
+                "bd8e4a3ffb8c85d72151a56020f9ac33c9b890b57908654f0ba2bf9d42c07a60",
             ),
             "libxau": (
                 "pool/main/libx/libxau/libxau_1.0.12-2_aarch64.deb",
@@ -223,8 +223,8 @@ _PINNED_SOURCES = {
                 "f2f145d6135ad4843ac9670153be3e3944dc1e6f1736d46d2306c28f2b86f517",
             ),
             "zstd": (
-                "pool/main/z/zstd/zstd_1.5.7-1_aarch64.deb",
-                "e1b4a5113648da8de189620ba1fce74c48b2d0833d9043391b9a1c91fb606fd3",
+                "pool/main/z/zstd/zstd_1.6.0_aarch64.deb",
+                "c487af7d68664585cc5187330acc7a7a054614cb742fcbb1d8a62e214bb3368a",
             ),
             "p11-kit": (
                 "pool/main/p/p11-kit/p11-kit_0.26.6_aarch64.deb",
@@ -243,16 +243,16 @@ _PINNED_SOURCES = {
                 "1d02de3a7e5ef4ff7d893597091176b8ddf135f1ddfacff951f76c18711a7342",
             ),
             "libffi": (
-                "pool/main/libf/libffi/libffi_3.8.1_aarch64.deb",
-                "9e13f3b5c40625c384101992bb669a278e07d9e2baa37d286d7ed164288fab1a",
+                "pool/main/libf/libffi/libffi_3.8.2_aarch64.deb",
+                "24e32ef321a2c8969cece066422d94928b1062f8fb4ed44b2e3d55bd85903863",
             ),
             "libiconv": (
                 "pool/main/libi/libiconv/libiconv_1.19.1_aarch64.deb",
                 "a1c6323eff4f660e16ae6f5832356444b3269c19a4f61146355a49e7c4be5ed1",
             ),
             "libfontenc": (
-                "pool/main/libf/libfontenc/libfontenc_1.1.9_aarch64.deb",
-                "2ce4c69bdfb7a81ea2ab1605e983a7a31302c4f0dcc4b7fab9885c34c2c3bb1c",
+                "pool/main/libf/libfontenc/libfontenc_1.1.10_aarch64.deb",
+                "3b4d0a28f820893ae393c13dfc8d0ae78f4778e50b70233a0561843f9737a31d",
             ),
             "freetype": (
                 "pool/main/f/freetype/freetype_2.15.0_aarch64.deb",
@@ -297,8 +297,8 @@ _PINNED_SOURCES = {
                 "9a4399b4e26c58b98a2d9f38bfc7c0db883db273627efade044a08eabc54d04c",
             ),
             "libgnutls": (
-                "pool/main/libg/libgnutls/libgnutls_3.8.13-1_x86_64.deb",
-                "c64e2016faba3c601deed91c94812f44636c545809c1938ebbf92c52024c273f",
+                "pool/main/libg/libgnutls/libgnutls_3.8.14_x86_64.deb",
+                "2043951a25aabb28b5580964caf04402d2f32a445ece4619ea5a8c75132ecc44",
             ),
             "libnettle": (
                 "pool/main/libn/libnettle/libnettle_4.0+really3.10.2_x86_64.deb",
@@ -317,8 +317,8 @@ _PINNED_SOURCES = {
                 "169e3ce2e2adf1cbb51c39fc7e7e2532f519b3e5362fef24e895d6c98e82a8f5",
             ),
             "libxfont2": (
-                "pool/main/libx/libxfont2/libxfont2_2.0.9_x86_64.deb",
-                "e36df5ae9a740415dbf895180f7e1668e55b50b451d7d7f1533bef35382764bc",
+                "pool/main/libx/libxfont2/libxfont2_2.0.10_x86_64.deb",
+                "f903f1ccf110a5650e209babeee40025c58804a2888b0c9fbf90116bb1bb296d",
             ),
             "libxau": (
                 "pool/main/libx/libxau/libxau_1.0.12-2_x86_64.deb",
@@ -366,8 +366,8 @@ _PINNED_SOURCES = {
                 "665900760c05959ec076082a0941f05bd452f301e5a70bdfa7383fd3404d44d5",
             ),
             "zstd": (
-                "pool/main/z/zstd/zstd_1.5.7-1_x86_64.deb",
-                "a76ba6c3d8742819bf4fff7780eb2e022269412700fc8f4471f530cc0d81833f",
+                "pool/main/z/zstd/zstd_1.6.0_x86_64.deb",
+                "ca9b36002f306ce1f442867f778276eb9c3b7ce81e5f9ef61c6e03efbaf6b041",
             ),
             "p11-kit": (
                 "pool/main/p/p11-kit/p11-kit_0.26.6_x86_64.deb",
@@ -386,16 +386,16 @@ _PINNED_SOURCES = {
                 "1680378db0b5350d563783eb29ffe7c2397e204c8ab031047cfc3316e61b879b",
             ),
             "libffi": (
-                "pool/main/libf/libffi/libffi_3.8.1_x86_64.deb",
-                "1a10292f4fe21e17b89337172ed6493bd6314b01923ba54d067355ef5efc00fc",
+                "pool/main/libf/libffi/libffi_3.8.2_x86_64.deb",
+                "f1163fccc2c7d51d0036c451b7e180215287aef4e768321b133f17f9de1b15bb",
             ),
             "libiconv": (
                 "pool/main/libi/libiconv/libiconv_1.19.1_x86_64.deb",
                 "3eb0c454676ad24d26c79601721b2eb3f9485c611ad0179fb86b17229344f46d",
             ),
             "libfontenc": (
-                "pool/main/libf/libfontenc/libfontenc_1.1.9_x86_64.deb",
-                "41dcda5d9edc049eb84137396e6935c0f6af484a21602687dee758b535438e4f",
+                "pool/main/libf/libfontenc/libfontenc_1.1.10_x86_64.deb",
+                "6c9beeee9714f4885a2c0173cc2374557e00b2d260bc910428731845716de32f",
             ),
             "freetype": (
                 "pool/main/f/freetype/freetype_2.15.0_x86_64.deb",
