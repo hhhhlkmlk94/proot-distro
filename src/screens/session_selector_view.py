@@ -101,6 +101,7 @@ def SessionSelectorView() -> ft.Control:
     if containers:
         rows = []
         for name in containers:
+
             def _open(_e, container=name) -> None:
                 page.run_task(methods.open_session, container)
 

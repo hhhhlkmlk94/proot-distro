@@ -293,9 +293,7 @@ def test_display_log_report_copies_before_opening_issues():
     assert "GITHUB_ISSUES_URL" in report
 
 
-KEYBOARD_SENTENCE = (
-    "软键盘通过 noVNC 面板呼出；全屏模式下自动隐藏系统状态栏与导航栏"
-)
+KEYBOARD_SENTENCE = "软键盘通过 noVNC 面板呼出；全屏模式下自动隐藏系统状态栏与导航栏"
 
 
 def test_release_notes_do_not_promise_the_removed_keyboard_overlay():

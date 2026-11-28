@@ -24,9 +24,7 @@ def open_debugging_output(page: ft.Page) -> None:
 
     logs_list = in_memory_log_handler.get_logs()[-_TERMINAL_DISPLAY_LINES:]
     log_text = ft.Text(
-        value="\n".join(logs_list)
-        if logs_list
-        else "暂无运行日志记录。\n应用日志将显示在此处。",
+        value="\n".join(logs_list) if logs_list else "暂无运行日志记录。\n应用日志将显示在此处。",
         size=tokens.FONT_XS,
         font_family=tokens.MONO_FONT,
         color=theme.ok(),
@@ -232,9 +230,7 @@ def open_probe_dialog(page: ft.Page, probe_passed: bool, probe_summary: str, che
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(
-                "系统环境探测", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
-            ),
+            title=ft.Text("系统环境探测", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Column(
                 controls=[
                     ft.Text(
@@ -298,9 +294,7 @@ def confirm_exit(page: ft.Page, on_yes) -> None:
 def confirm_clear_cache(page: ft.Page, on_yes) -> None:
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(
-                "确认清除下载缓存？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
-            ),
+            title=ft.Text("确认清除下载缓存？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
             content=ft.Text(
                 "将移除已下载的 OCI 镜像缓存层，已安装的容器不会受到任何影响。",
                 size=tokens.FONT_SM,

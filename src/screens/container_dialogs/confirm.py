@@ -15,7 +15,9 @@ def ask_reset(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(f"确认重置 {container}？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text(
+                f"确认重置 {container}？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
+            ),
             content=ft.Text(
                 "容器内所有文件将被清空并还原为初始基础镜像状态。",
                 size=tokens.FONT_SM,
@@ -64,7 +66,9 @@ def ask_remove(page: ft.Page, methods, container: str) -> None:
 
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text(f"确认移除 {container}？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
+            title=ft.Text(
+                f"确认移除 {container}？", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
+            ),
             content=ft.Column(
                 controls=[
                     ft.Text(

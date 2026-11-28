@@ -37,9 +37,7 @@ class BuildActions:
 
         try:
             outcome = await asyncio.to_thread(self.proot.build_image, on_line=_on_line, **opts)
-            state.build_stage = (
-                "构建完成" if outcome.ok else self.proot.friendly_job_error(outcome)
-            )
+            state.build_stage = "构建完成" if outcome.ok else self.proot.friendly_job_error(outcome)
             if outcome.ok:
                 # The tags/layers summary is the last stage lines; keep them visible.
                 state.build_result = {
@@ -88,9 +86,7 @@ class BuildActions:
 
     async def clear_build_cache(self) -> None:
         outcome = await asyncio.to_thread(self.proot.clear_cache, build_cache=True)
-        self.show_snack(
-            "构建缓存已清除" if outcome.ok else self.proot.friendly_job_error(outcome)
-        )
+        self.show_snack("构建缓存已清除" if outcome.ok else self.proot.friendly_job_error(outcome))
         await self.refresh_containers()
 
     async def storage_detail(self) -> dict:

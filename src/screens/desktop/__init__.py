@@ -198,9 +198,7 @@ def DesktopView(session) -> ft.Control:
                 icon=ft.Icons.MIC_OFF_ROUNDED if not session.mic else ft.Icons.MIC_ROUNDED,
                 icon_size=tokens.ICON_MD,
                 icon_color=theme.ok() if session.mic else theme.text_dim(),
-                tooltip="麦克风已开启（点击关闭）"
-                if session.mic
-                else "麦克风已关闭（点击开启）",
+                tooltip="麦克风已开启（点击关闭）" if session.mic else "麦克风已关闭（点击开启）",
                 on_click=lambda _e: page.run_task(
                     methods.set_display_mic, session.key, not session.mic
                 ),

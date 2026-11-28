@@ -134,9 +134,7 @@ class DisplaySessionMixin:
                 self.show_snack(f"显示启动失败：{state.display_error}")
             from core import shared_services
 
-            self.page.run_task(
-                shared_services.announce, f"{container} 显示启动失败", self.page
-            )
+            self.page.run_task(shared_services.announce, f"{container} 显示启动失败", self.page)
             logger.exception("display start failed for %s", container)
             return
         state.active_display = session.key

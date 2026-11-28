@@ -113,7 +113,12 @@ def _advanced_display_controls() -> ft.Control:
                         "disconnect_timeout",
                         "断开后自动关闭",
                         ft.Icons.TIMER_OFF_ROUNDED,
-                        (("0", "从不"), ("900", "15 分钟"), ("1800", "30 分钟"), ("3600", "1 小时")),
+                        (
+                            ("0", "从不"),
+                            ("900", "15 分钟"),
+                            ("1800", "30 分钟"),
+                            ("3600", "1 小时"),
+                        ),
                         default="0",
                         tooltip="Xvnc -MaxDisconnectionTime",
                     ),

@@ -62,9 +62,7 @@ class DisplayLogsMixin:
         tail = "\n".join(lines[-tokens.DISPLAY_LOG_TAIL_LINES :]) or "(暂无日志)"
         self.page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text(
-                    f"显示日志：{key}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD
-                ),
+                title=ft.Text(f"显示日志：{key}", size=tokens.FONT_LG, weight=ft.FontWeight.BOLD),
                 content=ft.Container(
                     content=ft.Text(
                         tail,

@@ -154,9 +154,7 @@ class SessionListingMixin:
     async def kill_all_sessions(self, signal: str | None = None) -> None:
         outcome = await asyncio.to_thread(self.proot.kill_session, None, True, signal)
         state.running_sessions = None
-        self.show_snack(
-            "已停止所有会话" if outcome.ok else self.proot.friendly_job_error(outcome)
-        )
+        self.show_snack("已停止所有会话" if outcome.ok else self.proot.friendly_job_error(outcome))
 
     async def kill_session(self, pid: str, signal: str | None = None) -> None:
         outcome = await asyncio.to_thread(self.proot.kill_session, str(pid), False, signal)

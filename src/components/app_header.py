@@ -43,9 +43,7 @@ def version_chip(page: ft.Page | None) -> ft.Control:
             content=ft.Row(
                 controls=[
                     ft.Text(
-                        f"发现更新：{label}"
-                        if data.get("type") != "announcement"
-                        else "公告",
+                        f"发现更新：{label}" if data.get("type") != "announcement" else "公告",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.BOLD,
                         color=theme.primary(),

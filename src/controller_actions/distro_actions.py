@@ -136,9 +136,7 @@ class DistroActions:
                 from core import shared_services
 
                 state.install_completed = True
-                self.page.run_task(
-                    shared_services.announce, f"{name or image} 安装完成", self.page
-                )
+                self.page.run_task(shared_services.announce, f"{name or image} 安装完成", self.page)
                 state.last_installed = installed_now
 
     @staticmethod
@@ -174,9 +172,7 @@ class DistroActions:
 
     async def remove_container(self, name: str) -> None:
         outcome = await asyncio.to_thread(self.proot.remove_container, name)
-        self.show_snack(
-            f"已移除 {name}" if outcome.ok else self.proot.friendly_job_error(outcome)
-        )
+        self.show_snack(f"已移除 {name}" if outcome.ok else self.proot.friendly_job_error(outcome))
         if outcome.ok:
             from controller_actions.display_actions import invalidate_display_support
 

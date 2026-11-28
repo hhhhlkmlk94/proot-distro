@@ -60,7 +60,11 @@ def licenses_view() -> ft.Control:
             size=tokens.FONT_SM,
         ),
         ft.Divider(),
-        ft.Text("GPL §6(b) Source Code Offer（源码提供声明）", size=tokens.FONT_MD, weight=ft.FontWeight.BOLD),
+        ft.Text(
+            "GPL §6(b) Source Code Offer（源码提供声明）",
+            size=tokens.FONT_MD,
+            weight=ft.FontWeight.BOLD,
+        ),
         ft.Text(
             "Source code offer (GPL-2.0 §3(b) / GPL-3.0 §6(b)). The complete "
             "machine-readable Corresponding Source for the GPL-licensed "
@@ -112,9 +116,7 @@ def licenses_view() -> ft.Control:
     for fname, label in _TEXT_FILES:
         path = _LICENSES_DIR / fname
         text = (
-            path.read_text(encoding="utf-8", errors="replace")
-            if path.is_file()
-            else "(缺少文本)"
+            path.read_text(encoding="utf-8", errors="replace") if path.is_file() else "(缺少文本)"
         )
         rows.append(
             ft.ExpansionTile(

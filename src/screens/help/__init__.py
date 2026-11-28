@@ -407,7 +407,9 @@ def show_help_sheet(page: ft.Page, methods=None) -> None:
 
         rows: list[ft.Control] = []
         for title, items in sections:
-            hits = [(text, control) for text, control in items if _visible(f"{title.lower()} {text}")]
+            hits = [
+                (text, control) for text, control in items if _visible(f"{title.lower()} {text}")
+            ]
             if not hits:
                 continue
             rows.append(

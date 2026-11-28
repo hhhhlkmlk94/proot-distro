@@ -129,9 +129,7 @@ class ContainerActions:
             self.show_snack("无法获取该文件路径，请重新选择")
             return
         outcome = await asyncio.to_thread(self.proot.restore_container, path)
-        self.show_snack(
-            "容器已恢复" if outcome.ok else self.proot.friendly_job_error(outcome)
-        )
+        self.show_snack("容器已恢复" if outcome.ok else self.proot.friendly_job_error(outcome))
         await self.refresh_containers()
 
     async def copy_path(
